@@ -1,0 +1,2536 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALT + F4 team · Умный помощник</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg1: #0f0c29;
+    --bg2: #302b63;
+    --bg3: #24243e;
+    --accent: #a855f7;
+    --accent2: #ec4899;
+    --card: rgba(255,255,255,0.06);
+    --line: rgba(255,255,255,0.12);
+    --text: #f2f2ff;
+    --muted: #a5a5c8;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.4s ease;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: rgba(10, 10, 25, 0.65);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .top-left { display: flex; align-items: center; gap: 14px; }
+
+  .home-btn {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: 0.2s;
+  }
+  .home-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .brand {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+
+  .brush-wrap { position: relative; }
+
+  .brush-btn {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--accent);
+    font-size: 20px;
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: 0.2s;
+  }
+  .brush-btn:hover { border-color: var(--accent); transform: rotate(15deg) scale(1.05); }
+
+  .theme-menu {
+    position: absolute;
+    right: 0; top: 52px;
+    width: 260px;
+    background: #14142a;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    z-index: 100;
+  }
+  .theme-menu.open { display: flex; }
+  .theme-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    padding: 4px 6px;
+  }
+  .theme-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+  }
+  .theme-item:hover { background: rgba(255,255,255,0.08); }
+  .swatch { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 36px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .page { display: none; width: 100%; }
+  .page.active { display: flex; flex-direction: column; align-items: center; animation: pageIn 0.35s ease both; }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .main-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    text-align: center;
+    max-width: 640px;
+    margin-bottom: 24px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .fun-box {
+    position: relative;
+    max-width: 680px;
+    width: 100%;
+    padding: 22px 26px;
+    border-radius: 20px;
+    margin-bottom: 34px;
+    background: linear-gradient(135deg, rgba(168,85,247,0.14), rgba(236,72,153,0.08));
+    border: 1.5px solid rgba(168,85,247,0.4);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    text-align: center;
+    overflow: hidden;
+  }
+  .fun-box::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+  }
+  .fun-box .fun-emoji { font-size: 30px; display: block; margin-bottom: 8px; }
+  .fun-box .fun-text { font-size: 15px; line-height: 1.6; color: var(--text); }
+  .fun-box .fun-text b { color: var(--accent); }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 260px));
+    gap: 22px;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .menu-card {
+    padding: 30px 22px;
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    text-align: center;
+    transition: 0.25s cubic-bezier(0.16,1,0.3,1);
+    backdrop-filter: blur(10px);
+  }
+  .menu-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--accent);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.35), 0 0 24px rgba(168,85,247,0.25);
+  }
+  .menu-card:active { transform: translateY(-2px) scale(0.98); }
+  .menu-card .emoji { font-size: 42px; margin-bottom: 14px; }
+  .menu-card h3 { font-family: 'Unbounded', sans-serif; font-size: 17px; margin-bottom: 8px; }
+  .menu-card p { color: var(--muted); font-size: 13px; }
+
+  .section-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+
+  .back-btn {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    transition: 0.2s;
+  }
+  .back-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .back-btn:active { transform: scale(0.96); }
+
+  .head-title { font-family: 'Unbounded', sans-serif; font-size: 22px; font-weight: 700; }
+
+  /* ---------- КАЛЬКУЛЯТОР ---------- */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 880px;
+  }
+
+  .calc-card {
+    padding: 22px 18px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .calc-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+  }
+  .calc-card:active { transform: scale(0.97); }
+  .calc-card .calc-emoji { font-size: 30px; }
+  .calc-card h4 { font-family: 'Unbounded', sans-serif; font-size: 15px; color: var(--text); }
+  .calc-card .calc-desc { color: var(--muted); font-size: 12px; text-align: center; line-height: 1.4; }
+
+  .calc-box {
+    width: 100%;
+    max-width: 580px;
+    padding: 26px;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field-label { font-size: 14px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .field-row > div { flex: 1; min-width: 120px; }
+
+  input[type="text"], select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(0,0,0,0.25);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(168,85,247,0.18);
+  }
+  select option { background: #1a1a2e; color: var(--text); }
+
+  .action-btn {
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    align-self: flex-start;
+    transition: transform 0.15s, filter 0.2s, box-shadow 0.2s;
+  }
+  .action-btn:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+  .action-btn:active { transform: scale(0.95); }
+
+  .chem-option-btn {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: 0.2s;
+  }
+  .chem-option-btn:hover {
+    border-color: var(--accent);
+    background: rgba(168,85,247,0.12);
+    transform: translateY(-2px);
+  }
+  .chem-option-btn:active { transform: scale(0.98); }
+  .chem-option-btn .chem-icon { font-size: 22px; }
+  .chem-option-btn .chem-text { flex: 1; }
+  .chem-option-btn .chem-sub { display: block; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+
+  .calc-result {
+    min-height: 28px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: pre-line;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--line);
+    font-family: 'Inter', monospace;
+    line-height: 1.75;
+    display: none;
+  }
+  .calc-result.show { display: block; animation: pageIn 0.3s ease; }
+  .calc-result.ok { color: #a7f3d0; border-color: rgba(74,222,128,0.4); }
+  .calc-result.err { color: #fca5a5; border-color: rgba(248,113,113,0.4); }
+
+  /* ---------- FLAPPY ---------- */
+  .flappy-wrap {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    background: #0f1320;
+  }
+
+  /* ---------- УМНЫЙ ПОМОЩНИК ---------- */
+  .helper-search-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .helper-search-row input { flex: 1; min-width: 200px; font-size: 16px; padding: 14px 16px; }
+  .helper-search-row .action-btn { padding: 14px 20px; align-self: stretch; display: flex; align-items: center; gap: 6px; }
+
+  .random-btn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+  .random-btn.spin { animation: spinPulse 0.6s ease; }
+  @keyframes spinPulse {
+    0% { transform: scale(1) rotate(0deg); }
+    40% { transform: scale(1.12) rotate(-3deg); box-shadow: 0 0 30px var(--accent); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 840px;
+    margin-bottom: 26px;
+  }
+
+  .subject-btn {
+    position: relative;
+    padding: 22px 16px;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    overflow: hidden;
+  }
+  .subject-btn .subj-icon { font-size: 34px; transition: transform 0.3s; }
+  .subject-btn:hover {
+    transform: translateY(-6px) scale(1.04);
+    border-color: var(--accent);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.35), 0 0 22px rgba(168,85,247,0.25);
+  }
+  .subject-btn:hover .subj-icon { transform: scale(1.2) rotate(-6deg); }
+  .subject-btn:active { transform: scale(0.95); }
+  .subject-btn.pressed { animation: btnPulse 0.45s ease; }
+  @keyframes btnPulse {
+    0% { transform: scale(1); }
+    40% { transform: scale(0.92); box-shadow: 0 0 35px var(--accent); }
+    100% { transform: scale(1.04); }
+  }
+
+  .chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    max-width: 860px;
+    margin-bottom: 22px;
+    justify-content: center;
+  }
+
+  .formula-chip {
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: inherit;
+  }
+  .formula-chip:hover {
+    border-color: var(--accent);
+    background: rgba(168,85,247,0.15);
+    transform: translateY(-2px);
+  }
+  .formula-chip:active { transform: scale(0.95); }
+
+  .result-card {
+    width: 100%;
+    max-width: 680px;
+    padding: 28px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(168,85,247,0.12), rgba(236,72,153,0.05));
+    border: 1.5px solid rgba(168,85,247,0.4);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+    animation: cardPop 0.45s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes cardPop {
+    from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .result-card::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+  }
+
+  .result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .result-subject {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .result-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: #fff;
+  }
+  .result-formula {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(20px, 4vw, 32px);
+    font-weight: 800;
+    text-align: center;
+    padding: 20px 14px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #fff;
+    word-break: break-word;
+    line-height: 1.35;
+  }
+  .result-desc {
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #e2e2f8;
+    margin-bottom: 14px;
+    white-space: pre-line;
+  }
+  .result-units {
+    font-size: 14px;
+    color: var(--muted);
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .result-units b { color: var(--accent); }
+
+  .helper-fallback {
+    width: 100%;
+    max-width: 640px;
+    padding: 22px 24px;
+    border-radius: 18px;
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.35);
+    color: #fecaca;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.6;
+    animation: cardPop 0.35s ease both;
+  }
+
+  .helper-russian-note {
+    width: 100%;
+    max-width: 680px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(59,130,246,0.14);
+    border: 1px solid rgba(59,130,246,0.4);
+    color: #dbeafe;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+
+  details.examples-box {
+    width: 100%;
+    max-width: 680px;
+    margin-top: 34px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  details.examples-box summary {
+    cursor: pointer;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    list-style: none;
+  }
+  details.examples-box summary::-webkit-details-marker { display: none; }
+  details.examples-box summary::after {
+    content: " ▾";
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  details.examples-box[open] summary::after { transform: rotate(180deg); }
+  .examples-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .example-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+  }
+  .example-pill:hover { border-color: var(--accent2); background: rgba(236,72,153,0.16); transform: translateY(-2px); }
+
+  footer {
+    text-align: center;
+    padding: 18px 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    background: rgba(10,10,25,0.5);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <button class="home-btn" onclick="goHome()" title="На главную">🏠</button>
+    <div class="brand">ALT + F4 team</div>
+  </div>
+
+  <div class="brush-wrap">
+    <button class="brush-btn" id="brushBtn" title="Сменить цвет">🎨</button>
+    <div class="theme-menu" id="themeMenu"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ГЛАВНАЯ -->
+  <section class="page active" id="page-home">
+    <h1 class="main-title">Главное меню</h1>
+    <p class="subtitle">Привет! Здесь ты можешь воспользоваться калькулятором, поиграть в игру и спросить умного помощника по школьным предметам.</p>
+
+    <div class="fun-box">
+      <span class="fun-emoji">⚡</span>
+      <div class="fun-text">
+        Тут можно посчитать <b>дискриминант</b>, найти гипотенузу по <b>теореме Пифагора c² = a² + b²</b>,
+        перевести величины в <b>СИ</b>, разобраться с <b>химией</b> (формулы, тип реакции, коэффициенты),
+        поиграть в <b>Flappy Bird</b> или найти формулу через <b>Умного школьного помощника</b> 😎
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-card" onclick="openCalc()">
+        <div class="emoji">🧮</div>
+        <h3>Калькулятор</h3>
+        <p>Дискриминант, Пифагор, СИ, химия и другие операции</p>
+      </div>
+      <div class="menu-card" onclick="openFlappy()">
+        <div class="emoji">🐤</div>
+        <h3>Flappy Bird</h3>
+        <p>Классическая мини-игра</p>
+      </div>
+      <div class="menu-card" onclick="openHelper()">
+        <div class="emoji">🧠</div>
+        <h3>Умный помощник</h3>
+        <p>Формулы и правила по 5 школьным предметам</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- КАЛЬКУЛЯТОР: МЕНЮ -->
+  <section class="page" id="page-calc-menu">
+    <div class="section-head">
+      <button class="back-btn" onclick="goHome()">← Назад</button>
+      <div class="head-title">Калькулятор</div>
+    </div>
+    <div class="calc-grid">
+      <div class="calc-card" onclick="openCalcMode('discriminant')">
+        <div class="calc-emoji">D</div>
+        <h4>Дискриминант</h4>
+        <div class="calc-desc">ax² + bx + c = 0, пошаговое решение</div>
+      </div>
+      <div class="calc-card" onclick="openCalcMode('pythagoras')">
+        <div class="calc-emoji">📐</div>
+        <h4>Теорема Пифагора</h4>
+        <div class="calc-desc">c² = a² + b², пошаговое решение</div>
+      </div>
+      <div class="calc-card" onclick="openCalcMode('si')">
+        <div class="calc-emoji">📏</div>
+        <h4>Перевод в СИ</h4>
+        <div class="calc-desc">км, г, л, км/ч → м, кг, м³, м/с</div>
+      </div>
+      <div class="calc-card" onclick="openCalcMode('mean')">
+        <div class="calc-emoji">📊</div>
+        <h4>Среднее арифметическое</h4>
+        <div class="calc-desc">среднее из набора чисел</div>
+      </div>
+      <div class="calc-card" onclick="openCalcMode('sqrt')">
+        <div class="calc-emoji">√</div>
+        <h4>Квадратный корень</h4>
+        <div class="calc-desc">√x</div>
+      </div>
+      <div class="calc-card" onclick="openCalcMode('power')">
+        <div class="calc-emoji">xⁿ</div>
+        <h4>Степени</h4>
+        <div class="calc-desc">a в степени b</div>
+      </div>
+      <div class="calc-card" onclick="openCalcMode('range')">
+        <div class="calc-emoji">↔</div>
+        <h4>Размах</h4>
+        <div class="calc-desc">макс, мин и разница</div>
+      </div>
+      <div class="calc-card" onclick="openCalcMode('chemistry')">
+        <div class="calc-emoji">⚗️</div>
+        <h4>Химия</h4>
+        <div class="calc-desc">формулы по валентности, тип реакции, коэффициенты</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- КАЛЬКУЛЯТОР: ОПЕРАЦИЯ -->
+  <section class="page" id="page-calc">
+    <div class="section-head">
+      <button class="back-btn" onclick="calcGoBack()">← Назад</button>
+      <div class="head-title" id="calcTitle">Операция</div>
+    </div>
+    <div class="calc-box" id="calcBox"></div>
+  </section>
+
+  <!-- FLAPPY -->
+  <section class="page" id="page-flappy">
+    <div class="section-head">
+      <button class="back-btn" onclick="goHome()">← Назад</button>
+      <div class="head-title">Flappy Bird</div>
+    </div>
+    <div class="flappy-wrap">
+      <canvas id="game"></canvas>
+    </div>
+  </section>
+
+  <!-- УМНЫЙ ПОМОЩНИК: ГЛАВНЫЙ ЭКРАН -->
+  <section class="page" id="page-helper-home">
+    <div class="section-head">
+      <button class="back-btn" onclick="goHome()">← Назад</button>
+      <div class="head-title">🧠 Умный школьный помощник</div>
+    </div>
+
+    <p class="subtitle" style="margin-bottom:18px">
+      Привет! Я помогу найти формулу по алгебре, геометрии, физике, химии или подскажу правило по русскому языку. Выбери предмет или просто напиши тему в поиске.
+    </p>
+
+    <div class="helper-search-row">
+      <input type="text" id="helperSearch" placeholder="Например: теорема Пифагора, плотность, H2O, закон Ома..." onkeydown="if(event.key==='Enter') runHelperSearch()">
+      <button class="action-btn" onclick="runHelperSearch()">🔍 Найти</button>
+      <button class="action-btn random-btn" id="randomBtn" onclick="randomFormula()">🎲 Случайная формула</button>
+    </div>
+
+    <div class="subjects-grid">
+      <button class="subject-btn" onclick="clickSubject(this, 'Алгебра')">
+        <span class="subj-icon">📐</span>
+        <span>Алгебра</span>
+      </button>
+      <button class="subject-btn" onclick="clickSubject(this, 'Геометрия')">
+        <span class="subj-icon">📏</span>
+        <span>Геометрия</span>
+      </button>
+      <button class="subject-btn" onclick="clickSubject(this, 'Физика')">
+        <span class="subj-icon">⚡</span>
+        <span>Физика</span>
+      </button>
+      <button class="subject-btn" onclick="clickSubject(this, 'Химия')">
+        <span class="subj-icon">🧪</span>
+        <span>Химия</span>
+      </button>
+      <button class="subject-btn" onclick="clickSubject(this, 'Русский язык')">
+        <span class="subj-icon">📖</span>
+        <span>Русский язык</span>
+      </button>
+    </div>
+
+    <div id="helperHomeResult"></div>
+
+    <details class="examples-box">
+      <summary>📋 Примеры запросов</summary>
+      <div class="examples-list" id="examplesList"></div>
+    </details>
+  </section>
+
+  <!-- УМНЫЙ ПОМОЩНИК: ПРЕДМЕТ -->
+  <section class="page" id="page-helper-subject">
+    <div class="section-head">
+      <button class="back-btn" onclick="openHelper()">← Назад к выбору</button>
+      <div class="head-title" id="helperSubjectTitle">Предмет</div>
+    </div>
+
+    <div class="helper-search-row">
+      <input type="text" id="helperSubjectSearch" placeholder="Поиск по формулам и правилам этого предмета..." onkeydown="if(event.key==='Enter') runSubjectSearch()">
+      <button class="action-btn" onclick="runSubjectSearch()">🔍 Найти</button>
+      <button class="action-btn random-btn" onclick="randomFormulaInSubject()">🎲 Случайная формула</button>
+    </div>
+
+    <div class="chips-row" id="subjectChips"></div>
+    <div id="helperSubjectResult"></div>
+  </section>
+</main>
+
+<footer>Сделал Вадим 8В, команда ALT + F4 team</footer>
+
+<script>
+/* ==================== ТЕМЫ ==================== */
+const themes = {
+  purple:   { bg1: '#0f0c29', bg2: '#302b63', bg3: '#24243e', accent: '#a855f7', accent2: '#ec4899', label: 'Фиолетовый' },
+  burgundy: { bg1: '#220611', bg2: '#4c0f24', bg3: '#14030a', accent: '#c0264c', accent2: '#f43f5e', label: 'Бордовый' },
+  blue:     { bg1: '#0a192f', bg2: '#112240', bg3: '#020c1b', accent: '#3b82f6', accent2: '#06b6d4', label: 'Синий' },
+  green:    { bg1: '#052e16', bg2: '#14532d', bg3: '#052e16', accent: '#22c55e', accent2: '#84cc16', label: 'Зелёный' },
+  pink:     { bg1: '#3b0764', bg2: '#831843', bg3: '#1f051a', accent: '#ec4899', accent2: '#f97316', label: 'Розовый' },
+  orange:   { bg1: '#431407', bg2: '#7c2d12', bg3: '#1c0a03', accent: '#f97316', accent2: '#fbbf24', label: 'Оранжевый' },
+  fire:     { bg1: '#450a0a', bg2: '#7f1d1d', bg3: '#1a0505', accent: '#ef4444', accent2: '#f97316', label: 'Огонь (градиент)' },
+  ocean:    { bg1: '#082f49', bg2: '#0c4a6e', bg3: '#041f30', accent: '#3b82f6', accent2: '#06b6d4', label: 'Океан (градиент)' },
+  cosmic:   { bg1: '#1e1b4b', bg2: '#4c1d95', bg3: '#0f0c29', accent: '#a855f7', accent2: '#ec4899', label: 'Космос (градиент)' }
+};
+
+function applyTheme(key) {
+  const t = themes[key];
+  if (!t) return;
+  const root = document.documentElement.style;
+  root.setProperty('--bg1', t.bg1);
+  root.setProperty('--bg2', t.bg2);
+  root.setProperty('--bg3', t.bg3);
+  root.setProperty('--accent', t.accent);
+  root.setProperty('--accent2', t.accent2);
+  document.getElementById('themeMenu').classList.remove('open');
+  try { localStorage.setItem('altf4_theme', key); } catch(e) {}
+}
+
+function buildThemeMenu() {
+  const menu = document.getElementById('themeMenu');
+  menu.innerHTML = '<div class="theme-title">Сплошные цвета</div>';
+  Object.keys(themes).forEach(k => {
+    const t = themes[k];
+    const item = document.createElement('button');
+    item.className = 'theme-item';
+    const sw = document.createElement('span');
+    sw.className = 'swatch';
+    sw.style.background = `linear-gradient(90deg, ${t.accent}, ${t.accent2})`;
+    const txt = document.createElement('span');
+    txt.textContent = t.label;
+    item.appendChild(sw);
+    item.appendChild(txt);
+    item.onclick = () => applyTheme(k);
+    menu.appendChild(item);
+  });
+}
+
+document.getElementById('brushBtn').onclick = () => {
+  document.getElementById('themeMenu').classList.toggle('open');
+};
+
+document.addEventListener('click', (e) => {
+  const wrap = document.querySelector('.brush-wrap');
+  if (!wrap.contains(e.target)) {
+    document.getElementById('themeMenu').classList.remove('open');
+  }
+});
+
+let savedTheme = 'purple';
+try { savedTheme = localStorage.getItem('altf4_theme') || 'purple'; } catch(e) {}
+applyTheme(savedTheme);
+buildThemeMenu();
+
+/* ==================== НАВИГАЦИЯ ==================== */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  showPage('page-home');
+  flappyRunning = false;
+}
+
+/* ==================== КАЛЬКУЛЯТОР ==================== */
+function openCalc() {
+  calcReturnTo = 'menu';
+  showPage('page-calc-menu');
+}
+
+let currentCalcMode = 'mean';
+let calcReturnTo = 'menu';
+
+function calcGoBack() {
+  if (calcReturnTo === 'chemistry') {
+    openCalcMode('chemistry');
+  } else {
+    openCalc();
+  }
+}
+
+function openCalcMode(mode) {
+  currentCalcMode = mode;
+
+  if (mode === 'valence' || mode === 'reactiontype' || mode === 'balance') {
+    calcReturnTo = 'chemistry';
+  } else if (mode === 'chemistry') {
+    calcReturnTo = 'menu';
+  } else {
+    calcReturnTo = 'menu';
+  }
+
+  const title = document.getElementById('calcTitle');
+  const box = document.getElementById('calcBox');
+  box.innerHTML = '';
+
+  if (mode === 'discriminant') {
+    title.textContent = 'Дискриминант';
+    box.innerHTML = `
+      <div class="field-label">Уравнение вида ax² + bx + c = 0</div>
+      <div class="field-row">
+        <div><div class="field-label">a</div><input type="text" id="calcInput" placeholder="1"></div>
+        <div><div class="field-label">b</div><input type="text" id="calcInput2" placeholder="-5"></div>
+        <div><div class="field-label">c</div><input type="text" id="calcInput3" placeholder="6"></div>
+      </div>
+      <button class="action-btn" onclick="runCalc()">Решить</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  } else if (mode === 'pythagoras') {
+    title.textContent = 'Теорема Пифагора';
+    box.innerHTML = `
+      <div class="field-label">Катеты прямоугольного треугольника (c² = a² + b²):</div>
+      <div class="field-row">
+        <div><div class="field-label">a (катет)</div><input type="text" id="calcInput" placeholder="3"></div>
+        <div><div class="field-label">b (катет)</div><input type="text" id="calcInput2" placeholder="4"></div>
+      </div>
+      <button class="action-btn" onclick="runCalc()">Решить</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  } else if (mode === 'si') {
+    title.textContent = 'Перевод в СИ';
+    box.innerHTML = `
+      <div class="field-label">Выбери величину:</div>
+      <select id="siCategory" onchange="updateSiUnits()">
+        <option value="length">Длина → м</option>
+        <option value="mass">Масса → кг</option>
+        <option value="time">Время → с</option>
+        <option value="speed">Скорость → м/с</option>
+        <option value="area">Площадь → м²</option>
+        <option value="volume">Объём → м³</option>
+        <option value="pressure">Давление → Па</option>
+        <option value="power">Мощность → Вт</option>
+        <option value="energy">Энергия → Дж</option>
+        <option value="force">Сила → Н</option>
+      </select>
+      <div class="field-label">Единица измерения:</div>
+      <select id="siUnit"></select>
+      <div class="field-label">Значение:</div>
+      <input type="text" id="calcInput" placeholder="Например: 36">
+      <button class="action-btn" onclick="runCalc()">Перевести</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+    updateSiUnits();
+  } else if (mode === 'mean') {
+    title.textContent = 'Среднее арифметическое';
+    box.innerHTML = `
+      <div class="field-label">Введи числа через запятую или пробел:</div>
+      <input type="text" id="calcInput" placeholder="23, 34, 45">
+      <button class="action-btn" onclick="runCalc()">Посчитать</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  } else if (mode === 'sqrt') {
+    title.textContent = 'Квадратный корень';
+    box.innerHTML = `
+      <div class="field-label">Введи число:</div>
+      <input type="text" id="calcInput" placeholder="16">
+      <button class="action-btn" onclick="runCalc()">Посчитать</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  } else if (mode === 'power') {
+    title.textContent = 'Степени';
+    box.innerHTML = `
+      <div class="field-label">Число:</div>
+      <input type="text" id="calcInput" placeholder="23">
+      <div class="field-label">Степень:</div>
+      <input type="text" id="calcInput2" placeholder="2">
+      <button class="action-btn" onclick="runCalc()">Посчитать</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  } else if (mode === 'range') {
+    title.textContent = 'Размах';
+    box.innerHTML = `
+      <div class="field-label">Введи числа через запятую или пробел:</div>
+      <input type="text" id="calcInput" placeholder="10, 25, 4, 18">
+      <button class="action-btn" onclick="runCalc()">Посчитать</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  } else if (mode === 'chemistry') {
+    title.textContent = '⚗️ Химия';
+    box.innerHTML = `
+      <div class="field-label">Выбери, что нужно сделать:</div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <button class="chem-option-btn" onclick="openCalcMode('valence')">
+          <span class="chem-icon">⚗️</span>
+          <span class="chem-text">Составить формулу
+            <span class="chem-sub">по валентностям элементов</span>
+          </span>
+        </button>
+        <button class="chem-option-btn" onclick="openCalcMode('reactiontype')">
+          <span class="chem-icon">🔬</span>
+          <span class="chem-text">Определить тип реакции
+            <span class="chem-sub">соединение, разложение, замещение, обмен</span>
+          </span>
+        </button>
+        <button class="chem-option-btn" onclick="openCalcMode('balance')">
+          <span class="chem-icon">⚖️</span>
+          <span class="chem-text">Расставить коэффициенты
+            <span class="chem-sub">уравнять уравнение реакции</span>
+          </span>
+        </button>
+      </div>
+    `;
+  } else if (mode === 'valence') {
+    title.textContent = 'Составить формулу по валентности';
+    box.innerHTML = `
+      <div class="field-label">Первый элемент:</div>
+      <div class="field-row">
+        <div><div class="field-label">Символ (например Na)</div><input type="text" id="valEl1" placeholder="Na"></div>
+        <div><div class="field-label">Валентность (можно пусто)</div><input type="text" id="valVal1" placeholder="I или 1"></div>
+      </div>
+      <div class="field-label">Второй элемент:</div>
+      <div class="field-row">
+        <div><div class="field-label">Символ (например Cl)</div><input type="text" id="valEl2" placeholder="Cl"></div>
+        <div><div class="field-label">Валентность (можно пусто)</div><input type="text" id="valVal2" placeholder="I или 1"></div>
+      </div>
+      <div class="field-label" style="font-size:12px;">Если валентность не указана — подставим из справочника.</div>
+      <button class="action-btn" onclick="runCalc()">Составить</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  } else if (mode === 'reactiontype') {
+    title.textContent = 'Определение типа реакции';
+    box.innerHTML = `
+      <div class="field-label">Введи уравнение реакции:</div>
+      <input type="text" id="reactEq" placeholder="H2 + O2 = H2O">
+      <button class="action-btn" onclick="runCalc()">Определить</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  } else if (mode === 'balance') {
+    title.textContent = 'Расстановка коэффициентов';
+    box.innerHTML = `
+      <div class="field-label">Введи уравнение:</div>
+      <input type="text" id="balEq" placeholder="H2 + O2 = H2O">
+      <button class="action-btn" onclick="runCalc()">Уравнять</button>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+  }
+
+  showPage('page-calc');
+}
+
+function fmt(x) {
+  if (Math.abs(x - Math.round(x)) < 1e-9) return String(Math.round(x));
+  return String(Number(x.toPrecision(6)));
+}
+
+/* ---------- ПЕРЕВОД В СИ ---------- */
+const SI_CATEGORIES = {
+  length: { name: 'Длина', target: 'м', units: [
+    { id: 'mm', label: 'мм', k: 0.001 },
+    { id: 'cm', label: 'см', k: 0.01 },
+    { id: 'dm', label: 'дм', k: 0.1 },
+    { id: 'm',  label: 'м',  k: 1 },
+    { id: 'km', label: 'км', k: 1000 }
+  ]},
+  mass: { name: 'Масса', target: 'кг', units: [
+    { id: 'mg', label: 'мг', k: 1e-6 },
+    { id: 'g',  label: 'г',  k: 0.001 },
+    { id: 'kg', label: 'кг', k: 1 },
+    { id: 'c',  label: 'ц',  k: 100 },
+    { id: 't',  label: 'т',  k: 1000 }
+  ]},
+  time: { name: 'Время', target: 'с', units: [
+    { id: 'ms', label: 'мс', k: 0.001 },
+    { id: 's',  label: 'с',  k: 1 },
+    { id: 'min', label: 'мин', k: 60 },
+    { id: 'h',   label: 'ч',   k: 3600 },
+    { id: 'day', label: 'сут', k: 86400 }
+  ]},
+  speed: { name: 'Скорость', target: 'м/с', units: [
+    { id: 'm_s',   label: 'м/с',  k: 1 },
+    { id: 'km_h',  label: 'км/ч', k: 1000 / 3600 },
+    { id: 'km_s',  label: 'км/с', k: 1000 }
+  ]},
+  area: { name: 'Площадь', target: 'м²', units: [
+    { id: 'mm2', label: 'мм²', k: 1e-6 },
+    { id: 'cm2', label: 'см²', k: 1e-4 },
+    { id: 'dm2', label: 'дм²', k: 0.01 },
+    { id: 'm2',  label: 'м²',  k: 1 },
+    { id: 'km2', label: 'км²', k: 1e6 }
+  ]},
+  volume: { name: 'Объём', target: 'м³', units: [
+    { id: 'ml', label: 'мл (см³)', k: 1e-6 },
+    { id: 'l',  label: 'л',        k: 0.001 },
+    { id: 'm3', label: 'м³',       k: 1 }
+  ]},
+  pressure: { name: 'Давление', target: 'Па', units: [
+    { id: 'pa',   label: 'Па',  k: 1 },
+    { id: 'kpa',  label: 'кПа', k: 1000 },
+    { id: 'mpa',  label: 'МПа', k: 1e6 },
+    { id: 'atm',  label: 'атм', k: 101325 },
+    { id: 'mmhg', label: 'мм рт. ст.', k: 133.322 }
+  ]},
+  power: { name: 'Мощность', target: 'Вт', units: [
+    { id: 'w',  label: 'Вт',  k: 1 },
+    { id: 'kw', label: 'кВт', k: 1000 },
+    { id: 'mw', label: 'МВт', k: 1e6 }
+  ]},
+  energy: { name: 'Энергия', target: 'Дж', units: [
+    { id: 'j',    label: 'Дж',  k: 1 },
+    { id: 'kj',   label: 'кДж', k: 1000 },
+    { id: 'cal',  label: 'кал', k: 4.184 },
+    { id: 'kcal', label: 'ккал', k: 4184 },
+    { id: 'kwh',  label: 'кВт·ч', k: 3.6e6 }
+  ]},
+  force: { name: 'Сила', target: 'Н', units: [
+    { id: 'n',   label: 'Н',   k: 1 },
+    { id: 'kn',  label: 'кН',  k: 1000 },
+    { id: 'dyn', label: 'дин', k: 1e-5 }
+  ]}
+};
+
+function fmtSi(x) {
+  if (!isFinite(x)) return '∞';
+  if (x === 0) return '0';
+  const abs = Math.abs(x);
+  if (abs >= 1e-6 && abs < 1e9) {
+    return String(Number(x.toPrecision(6)));
+  }
+  return x.toExponential(3);
+}
+
+function updateSiUnits() {
+  const catEl = document.getElementById('siCategory');
+  const unitEl = document.getElementById('siUnit');
+  if (!catEl || !unitEl) return;
+  const cat = SI_CATEGORIES[catEl.value];
+  if (!cat) return;
+  unitEl.innerHTML = '';
+  cat.units.forEach(u => {
+    const opt = document.createElement('option');
+    opt.value = u.id;
+    opt.textContent = u.label + '  (→ ' + cat.target + ')';
+    unitEl.appendChild(opt);
+  });
+}
+
+/* ---------- ХИМИЯ: СПРАВОЧНИК И ПАРСЕР ---------- */
+const VALENCE_TABLE = {
+  'H': [1], 'Na': [1], 'K': [1], 'Li': [1],
+  'O': [2], 'Mg': [2], 'Ca': [2], 'Zn': [2], 'Be': [2],
+  'Al': [3], 'B': [3],
+  'C': [4], 'Si': [4],
+  'N': [5], 'P': [5],
+  'S': [6],
+  'Cl': [7], 'Br': [7], 'I': [7],
+  'Fe': [2, 3], 'Cu': [2, 3]
+};
+
+function romanToInt(str) {
+  str = String(str).trim().toUpperCase();
+  if (/^\d+$/.test(str)) return parseInt(str, 10);
+  const map = { I: 1, V: 5, X: 10 };
+  let res = 0;
+  for (let i = 0; i < str.length; i++) {
+    const cur = map[str[i]];
+    if (!cur) return NaN;
+    const next = map[str[i + 1]] || 0;
+    if (cur < next) res -= cur; else res += cur;
+  }
+  return res;
+}
+
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { const t = b; b = a % b; a = t; }
+  return a;
+}
+function lcm(a, b) {
+  if (!a || !b) return 0;
+  return Math.abs(a * b) / gcd(a, b);
+}
+
+function toSubscript(num) {
+  const map = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉' };
+  return String(num).split('').map(d => map[d] || d).join('');
+}
+
+function prettyFormula(str) {
+  return String(str).replace(/\d/g, d => toSubscript(d));
+}
+
+function normalizeSubscripts(str) {
+  const map = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9' };
+  return String(str).replace(/[₀₁₂₃₄₅₆₇₈₉]/g, ch => map[ch]);
+}
+
+function parseFormula(formula) {
+  let s = normalizeSubscripts(formula).replace(/\s+/g, '');
+  if (!s) return { error: 'пустая формула' };
+  let i = 0;
+  function parseGroup() {
+    let counts = {};
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === '(') {
+        i++;
+        const inner = parseGroup();
+        if (inner.error) return inner;
+        if (s[i] !== ')') return { error: 'не закрыта скобка' };
+        i++;
+        let mult = 1;
+        let numStr = '';
+        while (i < s.length && /\d/.test(s[i])) { numStr += s[i]; i++; }
+        if (numStr) mult = parseInt(numStr, 10);
+        for (const el in inner.counts) {
+          counts[el] = (counts[el] || 0) + inner.counts[el] * mult;
+        }
+      } else if (ch === ')') {
+        break;
+      } else if (/[A-Z]/.test(ch)) {
+        let el = ch;
+        i++;
+        while (i < s.length && /[a-z]/.test(s[i])) { el += s[i]; i++; }
+        let numStr = '';
+        while (i < s.length && /\d/.test(s[i])) { numStr += s[i]; i++; }
+        const mult = numStr ? parseInt(numStr, 10) : 1;
+        counts[el] = (counts[el] || 0) + mult;
+      } else {
+        return { error: 'неожиданный символ: ' + ch };
+      }
+    }
+    return { counts };
+  }
+  const res = parseGroup();
+  if (res.error) return res;
+  if (i < s.length) return { error: 'лишние символы в формуле' };
+  return res;
+}
+
+function isSimpleFormula(counts) {
+  return Object.keys(counts).length === 1;
+}
+
+function splitEquation(eq) {
+  const parts = eq.split('=');
+  if (parts.length !== 2) return { error: 'нужен один знак =' };
+  const leftStr = parts[0].trim(), rightStr = parts[1].trim();
+  if (!leftStr || !rightStr) return { error: 'пустая часть уравнения' };
+  const leftTerms = leftStr.split('+').map(t => t.trim()).filter(Boolean);
+  const rightTerms = rightStr.split('+').map(t => t.trim()).filter(Boolean);
+  if (!leftTerms.length || !rightTerms.length) return { error: 'нет веществ' };
+  return { left: leftTerms, right: rightTerms };
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function runCalc() {
+  const resEl = document.getElementById('calcResult');
+  const v1 = (document.getElementById('calcInput') || {}).value || '';
+  const v2 = (document.getElementById('calcInput2') || {}).value || '';
+  const v3 = (document.getElementById('calcInput3') || {}).value || '';
+
+  function showOk(text) { resEl.className = 'calc-result show ok'; resEl.textContent = text; }
+  function showErr(text) { resEl.className = 'calc-result show err'; resEl.textContent = text; }
+  function showOkHtml(html) { resEl.className = 'calc-result show ok'; resEl.innerHTML = html; }
+
+  try {
+    if (currentCalcMode === 'mean') {
+      const nums = v1.replace(/,/g, ' ').split(/\s+/).filter(Boolean).map(Number);
+      if (!nums.length || nums.some(isNaN)) return showErr('Введи числа корректно');
+      const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+      return showOk('Среднее арифметическое: ' + Number(avg.toPrecision(6)));
+    }
+
+    if (currentCalcMode === 'sqrt') {
+      const n = Number(v1.trim());
+      if (isNaN(n)) return showErr('Это не число, проверь ввод');
+      if (n < 0) return showErr('Корень из отрицательного числа не существует');
+      return showOk(`√${fmt(n)} = ${Number(Math.sqrt(n).toPrecision(6))}`);
+    }
+
+    if (currentCalcMode === 'power') {
+      const a = Number(v1.trim()), b = Number(v2.trim());
+      if (isNaN(a) || isNaN(b)) return showErr('Это не число, проверь ввод');
+      return showOk(`${fmt(a)}^${fmt(b)} = ${Number(Math.pow(a, b).toPrecision(6))}`);
+    }
+
+    if (currentCalcMode === 'range') {
+      const nums = v1.replace(/,/g, ' ').split(/\s+/).filter(Boolean).map(Number);
+      if (!nums.length || nums.some(isNaN)) return showErr('Введи числа корректно');
+      const mx = Math.max(...nums), mn = Math.min(...nums);
+      return showOk(`Максимальное: ${fmt(mx)}\nМинимальное: ${fmt(mn)}\nРазмах: ${fmt(mx - mn)}`);
+    }
+
+    if (currentCalcMode === 'si') {
+      const catId = document.getElementById('siCategory').value;
+      const unitId = document.getElementById('siUnit').value;
+      const cat = SI_CATEGORIES[catId];
+      const unit = cat.units.find(u => u.id === unitId);
+      const n = Number(v1.trim().replace(',', '.'));
+      if (isNaN(n)) return showErr('Это не число, проверь ввод');
+      const res = n * unit.k;
+      const lines = [];
+      lines.push(`Величина: ${cat.name}`);
+      lines.push(`Дано: ${fmtSi(n)} ${unit.label}`);
+      lines.push(`Переводим в СИ: ${cat.target}`);
+      lines.push('');
+      lines.push(`Коэффициент: 1 ${unit.label} = ${fmtSi(unit.k)} ${cat.target}`);
+      lines.push(`Решение: ${fmtSi(n)} × ${fmtSi(unit.k)} = ${fmtSi(res)} ${cat.target}`);
+      lines.push('');
+      lines.push(`Ответ: ${fmtSi(res)} ${cat.target}`);
+      return showOk(lines.join('\n'));
+    }
+
+    if (currentCalcMode === 'valence') {
+      const el1raw = (document.getElementById('valEl1') || {}).value || '';
+      const v1raw = (document.getElementById('valVal1') || {}).value || '';
+      const el2raw = (document.getElementById('valEl2') || {}).value || '';
+      const v2raw = (document.getElementById('valVal2') || {}).value || '';
+
+      function normEl(s) {
+        s = s.trim();
+        if (!s) return '';
+        return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+      }
+      const el1 = normEl(el1raw);
+      const el2 = normEl(el2raw);
+      if (!el1 || !el2) return showErr('Введи символы двух элементов, например Na и Cl');
+      if (!/^[A-Z][a-z]?$/.test(el1) || !/^[A-Z][a-z]?$/.test(el2)) {
+        return showErr('Символ элемента — 1–2 латинские буквы, первая заглавная (например Na, Cl, O)');
+      }
+
+      function getVals(el, raw) {
+        raw = raw.trim();
+        if (raw) {
+          const num = romanToInt(raw);
+          if (isNaN(num) || num <= 0) return { error: 'не удалось понять валентность: ' + raw };
+          return { vals: [num], source: 'указано вручную' };
+        }
+        const tbl = VALENCE_TABLE[el];
+        if (!tbl) return { error: 'для элемента ' + el + ' нет валентности в справочнике — введи её вручную' };
+        return { vals: tbl, source: 'из справочника' };
+      }
+      const r1 = getVals(el1, v1raw);
+      if (r1.error) return showErr(r1.error);
+      const r2 = getVals(el2, v2raw);
+      if (r2.error) return showErr(r2.error);
+
+      const lines = [];
+      lines.push('Составление формулы по валентности');
+      lines.push('');
+      lines.push('Элемент 1: ' + el1 + ' — валентность ' + r1.vals.join(' или ') + ' (' + r1.source + ')');
+      lines.push('Элемент 2: ' + el2 + ' — валентность ' + r2.vals.join(' или ') + ' (' + r2.source + ')');
+      lines.push('');
+
+      const results = [];
+      for (const vv1 of r1.vals) {
+        for (const vv2 of r2.vals) {
+          const L = lcm(vv1, vv2);
+          const idx1 = L / vv1;
+          const idx2 = L / vv2;
+          const formula = el1 + (idx1 === 1 ? '' : toSubscript(idx1)) + el2 + (idx2 === 1 ? '' : toSubscript(idx2));
+          results.push({ v1: vv1, v2: vv2, L, idx1, idx2, formula });
+        }
+      }
+      results.forEach((res, idx) => {
+        if (idx > 0) lines.push('— — —');
+        lines.push(`Вариант ${idx + 1}: валентности ${res.v1} и ${res.v2}`);
+        lines.push(`НОК(${res.v1}, ${res.v2}) = ${res.L}`);
+        lines.push(`Индекс ${el1} = ${res.L} / ${res.v1} = ${res.idx1}`);
+        lines.push(`Индекс ${el2} = ${res.L} / ${res.v2} = ${res.idx2}`);
+        lines.push('Формула: ' + res.formula);
+      });
+      if (results.length > 1) {
+        lines.push('');
+        lines.push('Элемент имеет переменную валентность, поэтому показаны все варианты.');
+      }
+      return showOk(lines.join('\n'));
+    }
+
+    if (currentCalcMode === 'reactiontype') {
+      const eq = ((document.getElementById('reactEq') || {}).value || '').trim();
+      if (!eq) return showErr('Введи уравнение реакции, например: H2 + O2 = H2O');
+      const parsed = splitEquation(eq);
+      if (parsed.error) return showErr('Не удалось понять уравнение: ' + parsed.error + '. Напиши так: H2 + O2 = H2O');
+
+      const leftInfo = [];
+      const rightInfo = [];
+      let parseError = null;
+      for (const term of parsed.left) {
+        const cleaned = term.replace(/^\d+/, '').trim();
+        const f = parseFormula(cleaned);
+        if (f.error) { parseError = 'Не удалось понять формулу «' + term + '»: ' + f.error; break; }
+        leftInfo.push({ term: cleaned, counts: f.counts, simple: isSimpleFormula(f.counts) });
+      }
+      if (!parseError) {
+        for (const term of parsed.right) {
+          const cleaned = term.replace(/^\d+/, '').trim();
+          const f = parseFormula(cleaned);
+          if (f.error) { parseError = 'Не удалось понять формулу «' + term + '»: ' + f.error; break; }
+          rightInfo.push({ term: cleaned, counts: f.counts, simple: isSimpleFormula(f.counts) });
+        }
+      }
+      if (parseError) return showErr(parseError + '. Напиши так: H2 + O2 = H2O');
+
+      const L = leftInfo.length;
+      const R = rightInfo.length;
+      let type = '';
+      let reason = '';
+      if (L === 2 && R === 1) {
+        type = 'СОЕДИНЕНИЯ';
+        reason = 'слева 2 вещества, справа 1 → реакция соединения.';
+      } else if (L === 1 && R === 2) {
+        type = 'РАЗЛОЖЕНИЯ';
+        reason = 'слева 1 вещество, справа 2 → реакция разложения.';
+      } else if (L === 2 && R === 2) {
+        const hasSimple = leftInfo.some(x => x.simple) || rightInfo.some(x => x.simple);
+        if (hasSimple) {
+          type = 'ЗАМЕЩЕНИЯ';
+          reason = 'слева 2 и справа 2, есть простое вещество → реакция замещения.';
+        } else {
+          type = 'ОБМЕНА';
+          reason = 'слева 2 и справа 2, оба вещества сложные → реакция обмена.';
+        }
+      } else {
+        return showErr('Не удалось определить тип реакции: слева ' + L + ' веществ, справа ' + R + '. Стандартная схема: 2→1 (соединение), 1→2 (разложение), 2→2 (замещение или обмен).');
+      }
+
+      const signs = [];
+      const rightTermsUpper = rightInfo.map(x => x.term.toUpperCase());
+      const gasWater = ['H2O', 'CO2', 'SO2', 'NH3'];
+      const precip = ['CU(OH)2', 'CACO3', 'BASO4'];
+      const foundGas = rightTermsUpper.filter(t => gasWater.includes(t));
+      if (foundGas.length) signs.push('образуется вода или газ (' + foundGas.join(', ') + ')');
+      const foundPrecip = rightTermsUpper.filter(t => precip.includes(t));
+      if (foundPrecip.length) signs.push('выпадает осадок (' + foundPrecip.join(', ') + ')');
+      const signText = signs.length ? signs.join('; ') : 'видимых признаков (вода/газ/осадок) не распознано, но тип определён по схеме.';
+
+      const html = `
+        <div style="font-size:1.25em; font-weight:800; margin-bottom:8px;">Тип реакции: ${escapeHtml(type)}</div>
+        <div style="margin-bottom:6px;">Уравнение: ${escapeHtml(eq)}</div>
+        <div style="margin-bottom:6px;">Почему: ${escapeHtml(reason)}</div>
+        <div>Признак: ${escapeHtml(signText)}</div>
+      `;
+      return showOkHtml(html);
+    }
+
+    if (currentCalcMode === 'balance') {
+      const eq = ((document.getElementById('balEq') || {}).value || '').trim();
+      if (!eq) return showErr('Введи уравнение, например: H2 + O2 = H2O');
+      const parsed = splitEquation(eq);
+      if (parsed.error) return showErr('Не удалось понять уравнение: ' + parsed.error + '. Напиши так: H2 + O2 = H2O');
+
+      function parseSide(terms) {
+        const arr = [];
+        for (const term of terms) {
+          const cleaned = term.replace(/^\d+/, '').trim();
+          const f = parseFormula(cleaned);
+          if (f.error) return { error: 'Не удалось понять формулу «' + term + '»: ' + f.error };
+          arr.push({ formula: cleaned, counts: f.counts });
+        }
+        return { terms: arr };
+      }
+      const leftParsed = parseSide(parsed.left);
+      if (leftParsed.error) return showErr(leftParsed.error + '. Проверь написание, например: H2 + O2 = H2O');
+      const rightParsed = parseSide(parsed.right);
+      if (rightParsed.error) return showErr(rightParsed.error + '. Проверь написание, например: H2 + O2 = H2O');
+
+      const leftTerms = leftParsed.terms;
+      const rightTerms = rightParsed.terms;
+      if (leftTerms.length > 4 || rightTerms.length > 4) {
+        return showErr('Слишком много веществ в одной части (больше 4) — перебор коэффициентов может быть долгим. Упрости уравнение.');
+      }
+
+      const allElements = new Set();
+      leftTerms.forEach(t => Object.keys(t.counts).forEach(e => allElements.add(e)));
+      rightTerms.forEach(t => Object.keys(t.counts).forEach(e => allElements.add(e)));
+      const elements = Array.from(allElements).sort();
+
+      function vectorFor(terms, coeffs) {
+        const vec = elements.map(() => 0);
+        terms.forEach((term, idx) => {
+          const c = coeffs[idx];
+          elements.forEach((el, ei) => {
+            vec[ei] += (term.counts[el] || 0) * c;
+          });
+        });
+        return vec;
+      }
+
+      function genCombos(n, maxCoef) {
+        const res = [];
+        const arr = new Array(n).fill(1);
+        function rec(i) {
+          if (i === n) { res.push(arr.slice()); return; }
+          for (let v = 1; v <= maxCoef; v++) {
+            arr[i] = v;
+            rec(i + 1);
+          }
+        }
+        rec(0);
+        return res;
+      }
+
+      function search(maxCoef) {
+        const L = leftTerms.length, R = rightTerms.length;
+        if (Math.pow(maxCoef, L) > 200000 || Math.pow(maxCoef, R) > 200000) return null;
+        const leftCombos = genCombos(L, maxCoef);
+        const rightCombos = genCombos(R, maxCoef);
+        const rightMap = new Map();
+        for (const rc of rightCombos) {
+          const vec = vectorFor(rightTerms, rc);
+          const key = vec.join(',');
+          if (!rightMap.has(key)) rightMap.set(key, rc);
+        }
+        for (const lc of leftCombos) {
+          const vec = vectorFor(leftTerms, lc);
+          const key = vec.join(',');
+          if (rightMap.has(key)) {
+            return { leftCoeffs: lc, rightCoeffs: rightMap.get(key) };
+          }
+        }
+        return null;
+      }
+
+      let sol = search(10);
+      if (!sol) sol = search(20);
+      if (!sol) {
+        return showErr('Не удалось уравнять уравнение в пределах коэффициентов 1–20. Проверь формулы или упрости уравнение.');
+      }
+
+      const allCoeffs = sol.leftCoeffs.concat(sol.rightCoeffs);
+      let g = allCoeffs.reduce((a, b) => gcd(a, b));
+      if (g > 1) {
+        sol.leftCoeffs = sol.leftCoeffs.map(c => c / g);
+        sol.rightCoeffs = sol.rightCoeffs.map(c => c / g);
+      }
+
+      const origLeft = leftTerms.map(t => t.formula).join(' + ');
+      const origRight = rightTerms.map(t => t.formula).join(' + ');
+      const origEq = origLeft + ' = ' + origRight;
+
+      const lines = [];
+      lines.push('Исходное уравнение: ' + origEq);
+      lines.push('');
+      lines.push('Атомы до уравнивания:');
+      elements.forEach(el => {
+        let leftSum = 0, rightSum = 0;
+        leftTerms.forEach(t => leftSum += (t.counts[el] || 0));
+        rightTerms.forEach(t => rightSum += (t.counts[el] || 0));
+        lines.push(`  ${el}: слева ${leftSum}, справа ${rightSum}`);
+      });
+      lines.push('');
+      lines.push('Подобранные коэффициенты:');
+      lines.push('  Слева: ' + sol.leftCoeffs.join(', '));
+      lines.push('  Справа: ' + sol.rightCoeffs.join(', '));
+      lines.push('');
+      const finalLeft = leftTerms.map((t, i) => {
+        const c = sol.leftCoeffs[i];
+        return (c > 1 ? c : '') + prettyFormula(t.formula);
+      }).join(' + ');
+      const finalRight = rightTerms.map((t, i) => {
+        const c = sol.rightCoeffs[i];
+        return (c > 1 ? c : '') + prettyFormula(t.formula);
+      }).join(' + ');
+      lines.push('Итоговое уравнение: ' + finalLeft + ' = ' + finalRight);
+      lines.push('');
+      lines.push('Проверка:');
+      let ok = true;
+      elements.forEach(el => {
+        let leftSum = 0, rightSum = 0;
+        leftTerms.forEach((t, i) => leftSum += (t.counts[el] || 0) * sol.leftCoeffs[i]);
+        rightTerms.forEach((t, i) => rightSum += (t.counts[el] || 0) * sol.rightCoeffs[i]);
+        const mark = leftSum === rightSum ? ' ✓' : ' ✗';
+        if (leftSum !== rightSum) ok = false;
+        lines.push(`  ${el}: слева ${leftSum}, справа ${rightSum}${mark}`);
+      });
+      if (!ok) {
+        lines.push('');
+        lines.push('Внимание: проверка не сошлась, возможно, ошибка в разборе формул.');
+      }
+      return showOk(lines.join('\n'));
+    }
+
+    if (currentCalcMode === 'discriminant') {
+      const aa = Number(v1.trim()), bb = Number(v2.trim()), cc = Number(v3.trim());
+      if (isNaN(aa) || isNaN(bb) || isNaN(cc)) return showErr('Это не число, проверь ввод');
+      if (aa === 0) return showErr('a не может быть 0 — это не квадратное уравнение');
+      const D = bb * bb - 4 * aa * cc;
+      const lines = [];
+      lines.push(`Уравнение: ${fmt(aa)}x² + (${fmt(bb)})x + (${fmt(cc)}) = 0`);
+      lines.push('');
+      lines.push('D = b² - 4ac');
+      lines.push(`D = (${fmt(bb)})² - 4 · ${fmt(aa)} · ${fmt(cc)}`);
+      lines.push(`D = ${fmt(bb * bb)} - ${fmt(4 * aa * cc)} = ${fmt(D)}`);
+      lines.push('');
+      if (D > 0) {
+        const sqrtD = Math.sqrt(D);
+        const x1 = (-bb + sqrtD) / (2 * aa);
+        const x2 = (-bb - sqrtD) / (2 * aa);
+        lines.push('D > 0 → два корня');
+        lines.push('');
+        lines.push(`x₁ = (-b + √D) / (2a) = (${fmt(-bb)} + ${fmt(sqrtD)}) / ${fmt(2 * aa)} = ${fmt(x1)}`);
+        lines.push(`x₂ = (-b - √D) / (2a) = (${fmt(-bb)} - ${fmt(sqrtD)}) / ${fmt(2 * aa)} = ${fmt(x2)}`);
+        lines.push('');
+        lines.push(`Ответ: x₁ = ${fmt(x1)}, x₂ = ${fmt(x2)}`);
+      } else if (D === 0) {
+        const x = -bb / (2 * aa);
+        lines.push('D = 0 → один корень');
+        lines.push('');
+        lines.push(`x = -b / (2a) = ${fmt(-bb)} / ${fmt(2 * aa)} = ${fmt(x)}`);
+        lines.push('');
+        lines.push(`Ответ: x = ${fmt(x)}`);
+      } else {
+        lines.push('D < 0 → действительных корней нет');
+        lines.push('');
+        lines.push('Ответ: корней нет');
+      }
+      return showOk(lines.join('\n'));
+    }
+
+    if (currentCalcMode === 'pythagoras') {
+      const a1 = Number(v1.trim()), b1 = Number(v2.trim());
+      if (isNaN(a1) || isNaN(b1)) return showErr('Это не число, проверь ввод');
+      if (a1 <= 0 || b1 <= 0) return showErr('Катеты должны быть положительными');
+      const cSq = a1 * a1 + b1 * b1;
+      const cVal = Math.sqrt(cSq);
+      const lines = [];
+      lines.push(`Дано: a = ${fmt(a1)}, b = ${fmt(b1)}`);
+      lines.push('');
+      lines.push('c² = a² + b²');
+      lines.push(`c² = ${fmt(a1)}² + ${fmt(b1)}²`);
+      lines.push(`c² = ${fmt(a1 * a1)} + ${fmt(b1 * b1)} = ${fmt(cSq)}`);
+      lines.push(`c = √${fmt(cSq)} = ${fmt(cVal)}`);
+      lines.push('');
+      lines.push(`Ответ: c = ${fmt(cVal)}`);
+      return showOk(lines.join('\n'));
+    }
+
+    return showErr('Неизвестная операция');
+  } catch (err) {
+    return showErr('Ошибка при расчёте');
+  }
+}
+
+/* ==================== FLAPPY BIRD ==================== */
+let flappyRunning = false;
+
+function openFlappy() {
+  showPage('page-flappy');
+  if (!flappyRunning) {
+    flappyRunning = true;
+    startFlappy();
+  }
+}
+
+function startFlappy() {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const W = 400, H = 600;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.floor(W * dpr);
+  canvas.height = Math.floor(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  function fitCanvas() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const s = Math.min((vw - 60) / W, (vh - 220) / H, 1);
+    const scale = Math.max(0.4, s);
+    canvas.style.width = (W * scale) + 'px';
+    canvas.style.height = (H * scale) + 'px';
+  }
+  fitCanvas();
+  window.addEventListener('resize', fitCanvas);
+
+  const GRAVITY = 1400, FLAP_VY = -420, MAX_FALL = 800;
+  const PIPE_W = 62, PIPE_GAP = 170, PIPE_SPEED = 150, PIPE_SPACING = 200;
+  const GROUND_H = 80, BIRD_X = 110, BIRD_R = 14;
+
+  let state = 'ready';
+  let bird = { y: H * 0.42, vy: 0, wing: 0 };
+  let pipes = [];
+  let score = 0;
+  let deadTime = 0;
+  let groundX = 0;
+  let clouds = [];
+  let best = 0;
+
+  try {
+    const stored = localStorage.getItem('flappy_best');
+    best = stored ? (parseInt(stored, 10) || 0) : 0;
+  } catch (e) {}
+
+  function reset() {
+    state = 'ready';
+    bird.y = H * 0.42;
+    bird.vy = 0;
+    bird.wing = 0;
+    pipes = [];
+    score = 0;
+    deadTime = 0;
+    groundX = 0;
+    clouds = [];
+    for (let i = 0; i < 5; i++) {
+      clouds.push({ x: Math.random() * W, y: 40 + Math.random() * 200, r: 16 + Math.random() * 16 });
+    }
+  }
+
+  function flap() {
+    if (state === 'ready') { state = 'play'; bird.vy = FLAP_VY; }
+    else if (state === 'play') { bird.vy = FLAP_VY; }
+    else if (state === 'dead' && deadTime > 0.5) { reset(); }
+  }
+
+  function die() {
+    if (state !== 'play') return;
+    state = 'dead';
+    deadTime = 0;
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem('flappy_best', String(best)); } catch (e) {}
+    }
+  }
+
+  function spawnPipe() {
+    const minC = 80 + PIPE_GAP / 2;
+    const maxC = H - GROUND_H - 80 - PIPE_GAP / 2;
+    const center = minC + Math.random() * (maxC - minC);
+    pipes.push({ x: W + 20, gapY: center, scored: false });
+  }
+
+  function update(dt) {
+    for (let i = 0; i < clouds.length; i++) {
+      clouds[i].x -= dt * 15;
+      if (clouds[i].x < -60) clouds[i].x = W + 60;
+    }
+    bird.wing += dt * 12;
+
+    if (state === 'ready') {
+      bird.y = H * 0.42 + Math.sin(performance.now() / 350) * 8;
+      return;
+    }
+
+    if (state === 'dead') {
+      deadTime += dt;
+      bird.vy = Math.min(bird.vy + GRAVITY * dt, MAX_FALL);
+      bird.y += bird.vy * dt;
+      if (bird.y > H - GROUND_H - BIRD_R) {
+        bird.y = H - GROUND_H - BIRD_R;
+        bird.vy = 0;
+      }
+      return;
+    }
+
+    bird.vy = Math.min(bird.vy + GRAVITY * dt, MAX_FALL);
+    bird.y += bird.vy * dt;
+    if (bird.y < BIRD_R) { bird.y = BIRD_R; bird.vy = 0; }
+
+    groundX = (groundX + PIPE_SPEED * dt) % 24;
+
+    for (let i = 0; i < pipes.length; i++) pipes[i].x -= PIPE_SPEED * dt;
+
+    if (pipes.length === 0 || pipes[pipes.length - 1].x < W - PIPE_SPACING) spawnPipe();
+    while (pipes.length && pipes[0].x + PIPE_W < -10) pipes.shift();
+
+    for (let i = 0; i < pipes.length; i++) {
+      if (!pipes[i].scored && pipes[i].x + PIPE_W < BIRD_X - BIRD_R) {
+        pipes[i].scored = true;
+        score++;
+      }
+    }
+
+    const bl = BIRD_X - BIRD_R + 2;
+    const br = BIRD_X + BIRD_R - 2;
+    const bt = bird.y - BIRD_R + 2;
+    const bb = bird.y + BIRD_R - 2;
+
+    for (let i = 0; i < pipes.length; i++) {
+      const p = pipes[i];
+      if (br > p.x && bl < p.x + PIPE_W) {
+        const gapTop = p.gapY - PIPE_GAP / 2;
+        const gapBot = p.gapY + PIPE_GAP / 2;
+        if (bt < gapTop || bb > gapBot) { die(); return; }
+      }
+    }
+
+    if (bird.y + BIRD_R >= H - GROUND_H) { die(); return; }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawPipeBody(x, y, w, h) {
+    if (h <= 0) return;
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, '#4f9c2f');
+    g.addColorStop(0.28, '#8ede5c');
+    g.addColorStop(0.55, '#63bb38');
+    g.addColorStop(1, '#357a1c');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(20,60,10,0.55)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, y, w - 2, h);
+  }
+
+  function drawPipeCap(x, y) {
+    const w = PIPE_W + 12, h = 26;
+    const g = ctx.createLinearGradient(x - 6, 0, x - 6 + w, 0);
+    g.addColorStop(0, '#4f9c2f');
+    g.addColorStop(0.3, '#93e260');
+    g.addColorStop(0.6, '#63bb38');
+    g.addColorStop(1, '#2f6d18');
+    ctx.fillStyle = g;
+    roundRect(x - 6, y, w, h, 5);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(20,60,10,0.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawBird() {
+    const angle = state === 'ready' ? 0 : Math.max(-0.55, Math.min(1.25, bird.vy / 700));
+    ctx.save();
+    ctx.translate(BIRD_X, bird.y);
+    ctx.rotate(angle);
+
+    const g = ctx.createRadialGradient(-4, -5, 3, 0, 0, BIRD_R + 4);
+    g.addColorStop(0, '#ffe066');
+    g.addColorStop(1, '#f0a800');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, BIRD_R + 2, BIRD_R, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,80,0,0.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const wingAng = Math.sin(bird.wing) * 0.85;
+    ctx.save();
+    ctx.translate(-3, 1);
+    ctx.rotate(wingAng);
+    ctx.fillStyle = '#fff6c2';
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 9, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(140,100,0,0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(6, -5, 5.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath(); ctx.arc(7.6, -5, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(8.6, -6.2, 1, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#ff8c1a';
+    ctx.beginPath();
+    ctx.moveTo(12, -1);
+    ctx.lineTo(24, 2);
+    ctx.lineTo(12, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(160,70,0,0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#4ec0f0');
+    sky.addColorStop(0.6, '#8fd8f5');
+    sky.addColorStop(1, '#cdeefb');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    for (let i = 0; i < clouds.length; i++) {
+      const c = clouds[i];
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      ctx.arc(c.x + c.r * 0.9, c.y + 4, c.r * 0.7, 0, Math.PI * 2);
+      ctx.arc(c.x - c.r * 0.9, c.y + 4, c.r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < pipes.length; i++) {
+      const p = pipes[i];
+      const gapTop = p.gapY - PIPE_GAP / 2;
+      const gapBot = p.gapY + PIPE_GAP / 2;
+      drawPipeBody(p.x, 0, PIPE_W, gapTop);
+      drawPipeBody(p.x, gapBot, PIPE_W, H - GROUND_H - gapBot);
+      drawPipeCap(p.x, gapTop);
+      drawPipeCap(p.x, gapBot - 26);
+    }
+
+    ctx.fillStyle = '#ded895';
+    ctx.fillRect(0, H - GROUND_H, W, GROUND_H);
+    ctx.fillStyle = '#7fc94a';
+    ctx.fillRect(0, H - GROUND_H, W, 12);
+    ctx.fillStyle = '#5fae33';
+    ctx.fillRect(0, H - GROUND_H + 9, W, 3);
+    ctx.fillStyle = 'rgba(180,170,105,0.55)';
+    for (let x = -groundX; x < W; x += 24) {
+      ctx.fillRect(x, H - GROUND_H + 16, 12, GROUND_H - 16);
+    }
+
+    drawBird();
+
+    if (state === 'play' || state === 'dead') {
+      ctx.font = 'bold 52px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.strokeText(String(score), W / 2, 88);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(String(score), W / 2, 88);
+    }
+
+    if (state === 'ready') {
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 34px system-ui, sans-serif';
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.strokeText('Flappy Bird', W / 2, 130);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('Flappy Bird', W / 2, 130);
+
+      const a = 0.55 + Math.sin(performance.now() / 380) * 0.45;
+      ctx.font = 'bold 18px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,' + a + ')';
+      ctx.fillText('Пробел / клик — взмах', W / 2, H - 150);
+
+      ctx.font = '15px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillText('Рекорд: ' + best, W / 2, H - 118);
+    }
+
+    if (state === 'dead' && deadTime > 0.15) {
+      const t = Math.min(1, (deadTime - 0.15) / 0.25);
+      const ease = 1 - Math.pow(1 - t, 3);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(0, 0, W, H);
+
+      const pw = 260, ph = 190;
+      const px = (W - pw) / 2;
+      const py = H * 0.3 - (1 - ease) * 40;
+
+      ctx.globalAlpha = ease;
+      ctx.fillStyle = 'rgba(250,246,224,0.97)';
+      roundRect(px, py, pw, ph, 16); ctx.fill();
+      ctx.strokeStyle = 'rgba(150,140,90,0.8)';
+      ctx.lineWidth = 4;
+      roundRect(px, py, pw, ph, 16); ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 26px system-ui, sans-serif';
+      ctx.fillStyle = '#c9762b';
+      ctx.fillText('Игра окончена', W / 2, py + 46);
+
+      ctx.font = 'bold 17px system-ui, sans-serif';
+      ctx.fillStyle = '#8a7f55';
+      ctx.fillText('СЧЁТ', W / 2 - 50, py + 86);
+      ctx.fillText('РЕКОРД', W / 2 + 50, py + 86);
+
+      ctx.font = 'bold 34px system-ui, sans-serif';
+      ctx.fillStyle = '#4a4433';
+      ctx.fillText(String(score), W / 2 - 50, py + 122);
+      ctx.fillText(String(best), W / 2 + 50, py + 122);
+
+      if (deadTime > 0.5) {
+        const a2 = 0.55 + Math.sin(performance.now() / 300) * 0.45;
+        ctx.font = 'bold 15px system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(74,68,51,' + a2 + ')';
+        ctx.fillText('Пробел / клик — заново', W / 2, py + 172);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function onKey(e) {
+    const k = e.key ? e.key.toLowerCase() : '';
+    if (e.code === 'Space' || e.keyCode === 32 || e.keyCode === 38 || k === ' ' || k === 'arrowup' || k === 'w') {
+      e.preventDefault();
+      flap();
+    }
+  }
+
+  function onPointer(e) {
+    if (e.cancelable) e.preventDefault();
+    flap();
+  }
+
+  window.addEventListener('keydown', onKey, { passive: false });
+  canvas.addEventListener('mousedown', onPointer);
+  canvas.addEventListener('touchstart', onPointer, { passive: false });
+
+  let lastTime = performance.now();
+  function loop(now) {
+    if (!flappyRunning) return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  reset();
+  requestAnimationFrame(loop);
+}
+
+/* ==================== УМНЫЙ ШКОЛЬНЫЙ ПОМОЩНИК ==================== */
+const KNOWLEDGE_BASE = [
+  {
+    id: 'disc', subject: 'Алгебра', icon: '📐',
+    title: 'Дискриминант квадратного уравнения',
+    formula: 'D = b² − 4ac;  x₁,₂ = (−b ± √D) / 2a',
+    desc: 'Решает уравнение вида ax² + bx + c = 0.\nЕсли D > 0 — два корня, D = 0 — один корень, D < 0 — действительных корней нет.',
+    units: 'Единицы: зависят от переменной x',
+    keywords: ['дискриминант', 'квадратное уравнение', 'корни', 'D', 'quadratic', 'ax2+bx+c', 'решение уравнения']
+  },
+  {
+    id: 'shortmul', subject: 'Алгебра', icon: '📐',
+    title: 'Формулы сокращённого умножения',
+    formula: '(a ± b)² = a² ± 2ab + b²;  (a−b)(a+b) = a² − b²',
+    desc: 'Базовые тождества для быстрого раскрытия скобок и разложения на множители.\nТакже: (a ± b)³ = a³ ± 3a²b + 3ab² ± b³; a³ ± b³ = (a ± b)(a² ∓ ab + b²).',
+    units: 'Единицы: безразмерные алгебраические выражения',
+    keywords: ['сокращенное умножение', 'квадрат суммы', 'квадрат разности', 'разность квадратов', 'куб суммы', 'формулы сокращенного']
+  },
+  {
+    id: 'vieta', subject: 'Алгебра', icon: '📐',
+    title: 'Теорема Виета',
+    formula: 'x₁ + x₂ = −b/a;  x₁ · x₂ = c/a',
+    desc: 'Связывает корни приведённого квадратного уравнения x² + px + q = 0:\nx₁ + x₂ = −p, x₁ · x₂ = q.',
+    units: 'Единицы: безразмерно',
+    keywords: ['виета', 'теорема виета', 'сумма корней', 'произведение корней']
+  },
+  {
+    id: 'powers', subject: 'Алгебра', icon: '📐',
+    title: 'Свойства степеней',
+    formula: 'aᵐ · aⁿ = aᵐ⁺ⁿ;  (aᵐ)ⁿ = aᵐⁿ;  a⁻ⁿ = 1/aⁿ',
+    desc: 'Основные правила работы со степенями.\nТакже: aᵐ / aⁿ = aᵐ⁻ⁿ; a⁰ = 1 (при a ≠ 0); (ab)ⁿ = aⁿbⁿ.',
+    units: 'Единицы: безразмерно',
+    keywords: ['степень', 'степени', 'свойства степеней', 'показатель', 'a в степени', 'умножение степеней']
+  },
+  {
+    id: 'logs', subject: 'Алгебра', icon: '📐',
+    title: 'Свойства логарифмов',
+    formula: 'logₐ(xy) = logₐx + logₐy;  a^(logₐb) = b',
+    desc: 'Логарифм произведения — сумма логарифмов, частного — разность.\nТакже: logₐ(xⁿ) = n·logₐx; logₐb = log_c b / log_c a.',
+    units: 'Единицы: безразмерно',
+    keywords: ['логарифм', 'логарифмы', 'log', 'свойства логарифмов']
+  },
+  {
+    id: 'arithprog', subject: 'Алгебра', icon: '📐',
+    title: 'Арифметическая прогрессия',
+    formula: 'aₙ = a₁ + (n−1)d;  Sₙ = ((a₁+aₙ)/2)·n',
+    desc: 'd — разность прогрессии.\nСумма первых n членов: Sₙ = (2a₁ + (n−1)d)·n / 2.',
+    units: 'Единицы: зависят от задачи',
+    keywords: ['арифметическая прогрессия', 'прогрессия', 'разность прогрессии', 'сумма прогрессии']
+  },
+  {
+    id: 'geomprog', subject: 'Алгебра', icon: '📐',
+    title: 'Геометрическая прогрессия',
+    formula: 'bₙ = b₁ · qⁿ⁻¹;  Sₙ = b₁(qⁿ − 1)/(q − 1)',
+    desc: 'q — знаменатель прогрессии (q ≠ 1).\nСумма бесконечной убывающей прогрессии при |q| < 1: S = b₁ / (1 − q).',
+    units: 'Единицы: зависят от задачи',
+    keywords: ['геометрическая прогрессия', 'знаменатель прогрессии', 'прогрессия']
+  },
+  {
+    id: 'pythagoras', subject: 'Геометрия', icon: '📏',
+    title: 'Теорема Пифагора',
+    formula: 'c² = a² + b²',
+    desc: 'В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов.\na и b — катеты, c — гипотенуза. Отсюда c = √(a² + b²).',
+    units: 'Единицы: см² / м² / условные единицы длины в квадрате',
+    keywords: ['пифагор', 'теорема пифагора', 'гипотенуза', 'катет', 'треугольник', 'pythagoras', 'c2=a2+b2']
+  },
+  {
+    id: 'circle_area', subject: 'Геометрия', icon: '📏',
+    title: 'Площадь круга',
+    formula: 'S = πR²',
+    desc: 'R — радиус круга, π ≈ 3.14159.\nЧерез диаметр: S = πd² / 4.',
+    units: 'Единицы: см², м² и т.д.',
+    keywords: ['площадь круга', 'круг', 'окружность', 'радиус', 'пи', 'S=πR2']
+  },
+  {
+    id: 'circle_len', subject: 'Геометрия', icon: '📏',
+    title: 'Длина окружности',
+    formula: 'C = 2πR = πd',
+    desc: 'C — длина окружности, R — радиус, d — диаметр (d = 2R).',
+    units: 'Единицы: см, м и т.д.',
+    keywords: ['длина окружности', 'окружность', 'периметр круга', '2πR']
+  },
+  {
+    id: 'tri_area', subject: 'Геометрия', icon: '📏',
+    title: 'Площадь треугольника',
+    formula: 'S = ½ · a · h',
+    desc: 'a — основание, h — высота к этому основанию.\nФормула Герона: S = √(p(p−a)(p−b)(p−c)), где p — полупериметр.',
+    units: 'Единицы: см², м²',
+    keywords: ['площадь треугольника', 'треугольник', 'герона', 'основание', 'высота', 'S=1/2ah']
+  },
+  {
+    id: 'ball', subject: 'Геометрия', icon: '📏',
+    title: 'Объём шара и площадь сферы',
+    formula: 'V = (4/3)πR³;  S = 4πR²',
+    desc: 'R — радиус шара.\nV — объём шара, S — площадь его поверхности (сферы).',
+    units: 'Объём: см³, м³; площадь: см², м²',
+    keywords: ['шар', 'сфера', 'объем шара', 'площадь сферы', '4/3 пи R3']
+  },
+  {
+    id: 'cyl_cone', subject: 'Геометрия', icon: '📏',
+    title: 'Объём цилиндра и конуса',
+    formula: 'Vцил = πR²h;  Vкон = (1/3)πR²h',
+    desc: 'R — радиус основания, h — высота.\nОбъём конуса в 3 раза меньше объёма цилиндра с тем же основанием и высотой.',
+    units: 'Единицы: см³, м³',
+    keywords: ['цилиндр', 'конус', 'объем цилиндра', 'объем конуса', 'πR2h']
+  },
+  {
+    id: 'poly_angles', subject: 'Геометрия', icon: '📏',
+    title: 'Сумма углов выпуклого n-угольника',
+    formula: 'Σ = (n − 2) · 180°',
+    desc: 'n — количество сторон (и углов) многоугольника.\nДля треугольника: (3−2)·180 = 180°, для четырёхугольника — 360°.',
+    units: 'Единицы: градусы (°)',
+    keywords: ['сумма углов', 'многоугольник', 'n-угольник', 'углы многоугольника']
+  },
+  {
+    id: 'density', subject: 'Физика', icon: '⚡',
+    title: 'Плотность вещества',
+    formula: 'ρ = m / V',
+    desc: 'ρ (ро) — плотность, m — масса тела, V — его объём.\nОтсюда m = ρV, V = m/ρ.',
+    units: 'Единицы: кг/м³ (или г/см³, 1 г/см³ = 1000 кг/м³)',
+    keywords: ['плотность', 'масса', 'объем', 'ро', 'ρ=m/V']
+  },
+  {
+    id: 'ohm', subject: 'Физика', icon: '⚡',
+    title: 'Закон Ома для участка цепи',
+    formula: 'I = U / R',
+    desc: 'I — сила тока, U — напряжение, R — сопротивление.\nОтсюда U = IR, R = U/I.',
+    units: 'I — Ампер (А), U — Вольт (В), R — Ом (Ом)',
+    keywords: ['закон ома', 'ом', 'сила тока', 'напряжение', 'сопротивление', 'I=U/R', 'ток']
+  },
+  {
+    id: 'speed', subject: 'Физика', icon: '⚡',
+    title: 'Скорость, путь и время',
+    formula: 'v = s / t',
+    desc: 'v — скорость равномерного движения, s — пройденный путь, t — время.\ns = v·t, t = s/v.',
+    units: 'v — м/с или км/ч; s — м, км; t — с, ч',
+    keywords: ['скорость', 'путь', 'время', 'движение', 'v=s/t', 'равномерное движение']
+  },
+  {
+    id: 'newton', subject: 'Физика', icon: '⚡',
+    title: 'Второй закон Ньютона',
+    formula: 'F = m · a',
+    desc: 'F — равнодействующая сила, m — масса, a — ускорение.\na = F/m.',
+    units: 'F — Ньютон (Н), m — кг, a — м/с²',
+    keywords: ['закон ньютона', 'ньютон', 'сила', 'ускорение', 'F=ma', 'второй закон']
+  },
+  {
+    id: 'work_power', subject: 'Физика', icon: '⚡',
+    title: 'Работа и мощность',
+    formula: 'A = F · s;  N = A / t',
+    desc: 'A — механическая работа, F — сила, s — путь.\nN — мощность, t — время выполнения работы.',
+    units: 'A — Джоуль (Дж), N — Ватт (Вт), F — Н, s — м, t — с',
+    keywords: ['работа', 'мощность', 'A=Fs', 'N=A/t', 'джоуль', 'ватт']
+  },
+  {
+    id: 'energy', subject: 'Физика', icon: '⚡',
+    title: 'Кинетическая и потенциальная энергия',
+    formula: 'Eк = mv² / 2;  Eп = mgh',
+    desc: 'Eк — кинетическая энергия движущегося тела.\nEп — потенциальная энергия тела на высоте h (g ≈ 9.8 или 10 м/с²).',
+    units: 'Джоуль (Дж); m — кг, v — м/с, h — м, g — м/с²',
+    keywords: ['энергия', 'кинетическая', 'потенциальная', 'mv2/2', 'mgh', 'Ek', 'Ep']
+  },
+  {
+    id: 'pressure', subject: 'Физика', icon: '⚡',
+    title: 'Давление твёрдого тела и жидкости',
+    formula: 'p = F / S;  p = ρgh',
+    desc: 'p = F/S — давление силы F на площадь S.\np = ρgh — гидростатическое давление столба жидкости высотой h.',
+    units: 'Паскаль (Па); F — Н, S — м², ρ — кг/м³, h — м',
+    keywords: ['давление', 'гидростатическое давление', 'p=F/S', 'p=ρgh', 'паскаль']
+  },
+  {
+    id: 'archimedes', subject: 'Физика', icon: '⚡',
+    title: 'Сила Архимеда',
+    formula: 'Fₐ = ρж · g · Vт',
+    desc: 'Выталкивающая сила в жидкости или газе.\nρж — плотность жидкости, Vт — объём погружённой части тела, g ≈ 9.8–10 м/с².',
+    units: 'Ньютон (Н); ρ — кг/м³, V — м³, g — м/с²',
+    keywords: ['архимед', 'сила архимеда', 'выталкивающая сила', 'Fa=ρgV', 'плавание тел']
+  },
+  {
+    id: 'water', subject: 'Химия', icon: '🧪',
+    title: 'Вода (H₂O) и молярная масса',
+    formula: 'M(H₂O) = 1·2 + 16 = 18 г/моль',
+    desc: 'Вода состоит из 2 атомов водорода и 1 атома кислорода.\nМолярная масса показывает массу 1 моль вещества.',
+    units: 'г/моль',
+    keywords: ['h2o', 'вода', 'водород', 'кислород', 'молярная масса воды', 'h₂o']
+  },
+  {
+    id: 'moles', subject: 'Химия', icon: '🧪',
+    title: 'Количество вещества и число Авогадро',
+    formula: 'n = m / M;  N = n · Nₐ',
+    desc: 'n — количество вещества (моль), m — масса, M — молярная масса.\nNₐ ≈ 6.02·10²³ моль⁻¹ — число Авогадро.',
+    units: 'n — моль; m — г; M — г/моль; N — частиц',
+    keywords: ['моль', 'количество вещества', 'авогадро', 'n=m/M', 'N=nNа', 'молярная масса']
+  },
+  {
+    id: 'mass_frac_elem', subject: 'Химия', icon: '🧪',
+    title: 'Массовая доля элемента в веществе',
+    formula: 'w(э) = (Ar · n / Mr) · 100%',
+    desc: 'w — массовая доля элемента, Ar — его относительная атомная масса, n — число атомов в формуле, Mr — молярная масса вещества.',
+    units: 'Проценты (%)',
+    keywords: ['массовая доля элемента', 'доля элемента', 'w', 'Ar', 'Mr', 'процентное содержание']
+  },
+  {
+    id: 'mass_frac_sol', subject: 'Химия', icon: '🧪',
+    title: 'Концентрация раствора (массовая доля)',
+    formula: 'w = (mв-ва / mр-ра) · 100%',
+    desc: 'mв-ва — масса растворённого вещества, mр-ра — масса всего раствора (вещество + вода).',
+    units: 'Проценты (%)',
+    keywords: ['раствор', 'концентрация', 'массовая доля раствора', 'процент раствора']
+  },
+  {
+    id: 'rus_cases', subject: 'Русский язык', icon: '📖',
+    title: 'Падежи существительных',
+    formula: 'Правило (без формулы)',
+    desc: 'В русском языке 6 падежей:\n• Именительный (кто? что?) — лес\n• Родительный (кого? чего?) — леса\n• Дательный (кому? чему?) — лесу\n• Винительный (кого? что?) — лес\n• Творительный (кем? чем?) — лесом\n• Предложный (о ком? о чём?) — о лесе.\nЧтобы определить падеж — задай вопрос от слова.',
+    units: 'Правило русского языка',
+    keywords: ['падежи', 'падеж', 'именительный', 'родительный', 'дательный', 'винительный', 'творительный', 'предложный']
+  },
+  {
+    id: 'rus_decl', subject: 'Русский язык', icon: '📖',
+    title: 'Склонения существительных',
+    formula: 'Правило (без формулы)',
+    desc: 'Три склонения:\n• 1-е: муж. и жен. род на -а/-я (мама, земля, юноша).\n• 2-е: муж. род с нулевым окончанием и ср. род на -о/-е (стол, море).\n• 3-е: жен. род с мягким знаком на конце (рожь, ночь).',
+    units: 'Правило русского языка',
+    keywords: ['склонение', 'склонения', '1 склонение', '2 склонение', '3 склонение', 'существительное']
+  },
+  {
+    id: 'rus_conj', subject: 'Русский язык', icon: '📖',
+    title: 'Спряжение глаголов',
+    formula: 'Правило (без формулы)',
+    desc: 'I спряжение: окончания -ешь, -ет, -ем, -ете, -ут/-ют.\nII спряжение: -ишь, -ит, -им, -ите, -ат/-ят.\nКо II спряжению относятся глаголы на -ить (кроме брить, стелить) + 11 исключений: гнать, держать, дышать, слышать, смотреть, видеть, ненавидеть, обидеть, терпеть, зависеть, вертеть.',
+    units: 'Правило русского языка',
+    keywords: ['спряжение', 'спряжения', 'глагол', '1 спряжение', '2 спряжение', 'окончания глаголов', 'исключения']
+  },
+  {
+    id: 'rus_nn', subject: 'Русский язык', icon: '📖',
+    title: 'Правописание Н и НН',
+    formula: 'Правило (без формулы)',
+    desc: 'В прилагательных НН пишется при суффиксах -енн-, -онн-, а также на стыке корня на Н и суффикса -н- (туманный). Одна Н — в суффиксах -ан-, -ян-, -ин- (исключения: стеклянный, оловянный, деревянный).\nВ причастиях НН — если есть приставка, зависимое слово или суффиксы -ова-/-ева-.',
+    units: 'Правило русского языка',
+    keywords: ['н и нн', 'нн', 'причастия', 'прилагательные', 'правописание нн', 'орфография']
+  }
+];
+
+const SUBJECT_META = {
+  'Алгебра': { icon: '📐' },
+  'Геометрия': { icon: '📏' },
+  'Физика': { icon: '⚡' },
+  'Химия': { icon: '🧪' },
+  'Русский язык': { icon: '📖' }
+};
+
+const EXAMPLE_QUERIES = [
+  'теорема Пифагора',
+  'плотность',
+  'H2O',
+  'закон Ома',
+  'площадь круга',
+  'дискриминант',
+  'падежи',
+  'сила Архимеда',
+  'сокращенное умножение',
+  'спряжение глаголов'
+];
+
+let currentHelperSubject = null;
+
+function norm(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[²³]/g, m => m === '²' ? '2' : '3')
+    .replace(/[^a-zа-я0-9+\-*/=().,_ ]/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const matrix = [];
+  for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+  for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      const cost = a[j - 1] === b[i - 1] ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return matrix[b.length][a.length];
+}
+
+function searchKnowledge(query, subjectFilter) {
+  const q = norm(query);
+  if (!q) return [];
+
+  const tokens = q.split(' ').filter(t => t.length > 1);
+  let pool = KNOWLEDGE_BASE.slice();
+  if (subjectFilter) {
+    pool = pool.filter(item => item.subject === subjectFilter);
+  }
+
+  const scored = pool.map(item => {
+    const haystack = norm([
+      item.title,
+      item.keywords.join(' '),
+      item.desc,
+      item.formula
+    ].join(' '));
+
+    let score = 0;
+
+    if (haystack.includes(q)) score += 100;
+    if (norm(item.title).includes(q)) score += 60;
+
+    item.keywords.forEach(kw => {
+      const nkw = norm(kw);
+      if (!nkw) return;
+      if (nkw === q) score += 90;
+      else if (nkw.includes(q) || q.includes(nkw)) score += 55;
+      else {
+        const dist = levenshtein(q, nkw);
+        if (dist <= 2 && q.length >= 3) score += 35;
+      }
+    });
+
+    tokens.forEach(tok => {
+      if (haystack.includes(tok)) score += 12;
+      item.keywords.forEach(kw => {
+        const nkw = norm(kw);
+        if (nkw.includes(tok)) score += 18;
+        const dist = levenshtein(tok, nkw);
+        if (dist <= 1 && tok.length >= 4) score += 20;
+      });
+    });
+
+    return { item, score };
+  });
+
+  return scored
+    .filter(x => x.score >= 18)
+    .sort((a, b) => b.score - a.score)
+    .map(x => x.item);
+}
+
+function renderResultCard(container, item) {
+  const isRussian = item.subject === 'Русский язык';
+  let html = '';
+
+  if (isRussian) {
+    html += `<div class="helper-russian-note">📖 По русскому языку формул нет — зато есть понятные правила: падежи, склонения, спряжения и правописание.</div>`;
+  }
+
+  html += `
+    <div class="result-card">
+      <div class="result-top">
+        <span class="result-subject">${SUBJECT_META[item.subject]?.icon || '✨'} ${item.subject}</span>
+      </div>
+      <div class="result-title">${item.title}</div>
+      <div class="result-formula">${isRussian ? 'Правило' : item.formula}</div>
+      <div class="result-desc">${item.desc}</div>
+      <div class="result-units"><b>${isRussian ? 'Раздел' : 'Единицы измерения'}:</b> ${item.units}</div>
+    </div>
+  `;
+  container.innerHTML = html;
+}
+
+function renderFallback(container) {
+  container.innerHTML = `
+    <div class="helper-fallback">
+      Не нашла такую формулу. Попробуй перефразировать или напиши тему — помогу подобрать нужную 🤝
+    </div>
+  `;
+}
+
+function openHelper() {
+  currentHelperSubject = null;
+  showPage('page-helper-home');
+  const res = document.getElementById('helperHomeResult');
+  if (res) res.innerHTML = '';
+  const inp = document.getElementById('helperSearch');
+  if (inp) inp.value = '';
+}
+
+function clickSubject(btn, subject) {
+  btn.classList.remove('pressed');
+  void btn.offsetWidth;
+  btn.classList.add('pressed');
+  setTimeout(() => {
+    openHelperSubject(subject);
+  }, 220);
+}
+
+function openHelperSubject(subject) {
+  currentHelperSubject = subject;
+  document.getElementById('helperSubjectTitle').textContent =
+    `${SUBJECT_META[subject]?.icon || ''} ${subject}`;
+  document.getElementById('helperSubjectSearch').value = '';
+  document.getElementById('helperSubjectResult').innerHTML = '';
+
+  const chipsWrap = document.getElementById('subjectChips');
+  const items = KNOWLEDGE_BASE.filter(x => x.subject === subject);
+  chipsWrap.innerHTML = '';
+  items.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'formula-chip';
+    b.textContent = item.title;
+    b.onclick = () => {
+      renderResultCard(document.getElementById('helperSubjectResult'), item);
+    };
+    chipsWrap.appendChild(b);
+  });
+
+  showPage('page-helper-subject');
+}
+
+function runHelperSearch() {
+  const q = document.getElementById('helperSearch').value;
+  const res = document.getElementById('helperHomeResult');
+  if (!q.trim()) {
+    res.innerHTML = `<div class="helper-fallback">Напиши тему или понятие, например: «плотность» или «Пифагор».</div>`;
+    return;
+  }
+  const found = searchKnowledge(q, null);
+  if (found.length > 0) {
+    renderResultCard(res, found[0]);
+  } else {
+    renderFallback(res);
+  }
+}
+
+function runSubjectSearch() {
+  const q = document.getElementById('helperSubjectSearch').value;
+  const res = document.getElementById('helperSubjectResult');
+  if (!q.trim()) {
+    res.innerHTML = `<div class="helper-fallback">Введи запрос или выбери тему из списка выше.</div>`;
+    return;
+  }
+  const found = searchKnowledge(q, currentHelperSubject);
+  if (found.length > 0) {
+    renderResultCard(res, found[0]);
+  } else {
+    renderFallback(res);
+  }
+}
+
+function randomFormula() {
+  const btn = document.getElementById('randomBtn');
+  if (btn) {
+    btn.classList.remove('spin');
+    void btn.offsetWidth;
+    btn.classList.add('spin');
+  }
+  const res = document.getElementById('helperHomeResult');
+  const item = KNOWLEDGE_BASE[Math.floor(Math.random() * KNOWLEDGE_BASE.length)];
+  document.getElementById('helperSearch').value = item.keywords[0] || item.title;
+  renderResultCard(res, item);
+}
+
+function randomFormulaInSubject() {
+  if (!currentHelperSubject) return;
+  const items = KNOWLEDGE_BASE.filter(x => x.subject === currentHelperSubject);
+  if (!items.length) return;
+  const item = items[Math.floor(Math.random() * items.length)];
+  renderResultCard(document.getElementById('helperSubjectResult'), item);
+}
+
+function initExamples() {
+  const wrap = document.getElementById('examplesList');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  EXAMPLE_QUERIES.forEach(q => {
+    const b = document.createElement('button');
+    b.className = 'example-pill';
+    b.textContent = q;
+    b.onclick = () => {
+      openHelper();
+      document.getElementById('helperSearch').value = q;
+      runHelperSearch();
+    };
+    wrap.appendChild(b);
+  });
+}
+
+initExamples();
+</script>
+</body>
+</html>
