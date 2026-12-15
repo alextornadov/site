@@ -649,9 +649,10 @@
     <div class="fun-box">
       <span class="fun-emoji">⚡</span>
       <div class="fun-text">
-        Тут можно посчитать <b>дискриминант</b>, найти гипотенузу по <b>теореме Пифагора c² = a² + b²</b>,
-        перевести величины в <b>СИ</b>, разобраться с <b>химией</b> (формулы, тип реакции, коэффициенты),
-        поиграть в <b>Flappy Bird</b> или найти формулу через <b>Умного школьного помощника</b> 😎
+        Тут можно посчитать <b>дискриминант</b>, найти гипотенузу по <b>теореме Пифагора</b>,
+        перевести величины в <b>СИ</b>, разобраться с <b>химией</b>,
+        перевести число в любую <b>систему счисления</b>, поиграть в <b>Flappy Bird</b>
+        или спросить <b>Умного школьного помощника</b> 😎
       </div>
     </div>
 
@@ -659,7 +660,7 @@
       <div class="menu-card" onclick="openCalc()">
         <div class="emoji">🧮</div>
         <h3>Калькулятор</h3>
-        <p>Дискриминант, Пифагор, СИ, химия и другие операции</p>
+        <p>Дискриминант, Пифагор, СИ, химия, системы счисления</p>
       </div>
       <div class="menu-card" onclick="openFlappy()">
         <div class="emoji">🐤</div>
@@ -719,7 +720,12 @@
       <div class="calc-card" onclick="openCalcMode('chemistry')">
         <div class="calc-emoji">⚗️</div>
         <h4>Химия</h4>
-        <div class="calc-desc">формулы по валентности, тип реакции, коэффициенты</div>
+        <div class="calc-desc">формулы, реакции, коэффициенты</div>
+      </div>
+      <div class="calc-card" onclick="openCalcMode('bases')">
+        <div class="calc-emoji">🔢</div>
+        <h4>Системы счисления</h4>
+        <div class="calc-desc">перевод между 2–16 системами с решением</div>
       </div>
     </div>
   </section>
@@ -817,6 +823,7 @@
 const themes = {
   purple:   { bg1: '#0f0c29', bg2: '#302b63', bg3: '#24243e', accent: '#a855f7', accent2: '#ec4899', label: 'Фиолетовый' },
   burgundy: { bg1: '#220611', bg2: '#4c0f24', bg3: '#14030a', accent: '#c0264c', accent2: '#f43f5e', label: 'Бордовый' },
+  gold: { bg1: '#2a1a05', bg2: '#5c3a0a', bg3: '#1a0f02', accent: '#fbbf24', accent2: '#f97316', label: 'Золотой' },
   blue:     { bg1: '#0a192f', bg2: '#112240', bg3: '#020c1b', accent: '#3b82f6', accent2: '#06b6d4', label: 'Синий' },
   green:    { bg1: '#052e16', bg2: '#14532d', bg3: '#052e16', accent: '#22c55e', accent2: '#84cc16', label: 'Зелёный' },
   pink:     { bg1: '#3b0764', bg2: '#831843', bg3: '#1f051a', accent: '#ec4899', accent2: '#f97316', label: 'Розовый' },
@@ -908,8 +915,6 @@ function openCalcMode(mode) {
 
   if (mode === 'valence' || mode === 'reactiontype' || mode === 'balance') {
     calcReturnTo = 'chemistry';
-  } else if (mode === 'chemistry') {
-    calcReturnTo = 'menu';
   } else {
     calcReturnTo = 'menu';
   }
@@ -1057,6 +1062,28 @@ function openCalcMode(mode) {
       <button class="action-btn" onclick="runCalc()">Уравнять</button>
       <div class="calc-result" id="calcResult"></div>
     `;
+  } else if (mode === 'bases') {
+    title.textContent = '🔢 Системы счисления';
+    box.innerHTML = `
+      <div class="field-label">Число (можно с дробной частью через . или ,):</div>
+      <input type="text" id="basesInput" placeholder="Например: 156 или 1011.101">
+      <div class="field-row">
+        <div>
+          <div class="field-label">Исходная система:</div>
+          <select id="basesFrom"></select>
+        </div>
+        <div>
+          <div class="field-label">Целевая система:</div>
+          <select id="basesTo"></select>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="action-btn" onclick="runCalc()">Перевести</button>
+        <button class="action-btn" style="background: linear-gradient(90deg, #64748b, #475569);" onclick="clearBases()">Очистить</button>
+      </div>
+      <div class="calc-result" id="calcResult"></div>
+    `;
+    initBasesSelects();
   }
 
   showPage('page-calc');
@@ -1158,7 +1185,7 @@ function updateSiUnits() {
   });
 }
 
-/* ---------- ХИМИЯ: СПРАВОЧНИК И ПАРСЕР ---------- */
+/* ---------- ХИМИЯ ---------- */
 const VALENCE_TABLE = {
   'H': [1], 'Na': [1], 'K': [1], 'Li': [1],
   'O': [2], 'Mg': [2], 'Ca': [2], 'Zn': [2], 'Be': [2],
@@ -1270,6 +1297,309 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
+/* ---------- СИСТЕМЫ СЧИСЛЕНИЯ (ХЕЛПЕРЫ) ---------- */
+function initBasesSelects() {
+  const names = {2:'двоичная',3:'троичная',4:'четверичная',5:'пятеричная',6:'шестеричная',7:'семеричная',8:'восьмеричная',9:'девятеричная',10:'десятичная',11:'одиннадцатеричная',12:'двенадцатеричная',13:'тринадцатеричная',14:'четырнадцатеричная',15:'пятнадцатеричная',16:'шестнадцатеричная'};
+  const from = document.getElementById('basesFrom');
+  const to = document.getElementById('basesTo');
+  if (!from || !to) return;
+  from.innerHTML = '';
+  to.innerHTML = '';
+  for (let b = 2; b <= 16; b++) {
+    const o1 = document.createElement('option');
+    o1.value = b;
+    o1.textContent = b + ' — ' + names[b];
+    if (b === 10) o1.selected = true;
+    from.appendChild(o1);
+    const o2 = document.createElement('option');
+    o2.value = b;
+    o2.textContent = b + ' — ' + names[b];
+    if (b === 2) o2.selected = true;
+    to.appendChild(o2);
+  }
+}
+
+function clearBases() {
+  const inp = document.getElementById('basesInput');
+  const res = document.getElementById('calcResult');
+  if (inp) inp.value = '';
+  if (res) { res.className = 'calc-result'; res.innerHTML = ''; }
+}
+
+function parseBaseInt(str, base) {
+  const digits = '0123456789ABCDEF';
+  let r = 0;
+  for (const ch of str) r = r * base + digits.indexOf(ch);
+  return r;
+}
+
+function baseFracToDecimal(fracStr, base) {
+  const digits = '0123456789ABCDEF';
+  let r = 0;
+  for (let i = 0; i < fracStr.length; i++) {
+    r += digits.indexOf(fracStr[i]) * Math.pow(base, -(i + 1));
+  }
+  return r;
+}
+
+function decimalIntToBase(n, base) {
+  const digits = '0123456789ABCDEF';
+  if (n === 0) return '0';
+  let r = '';
+  while (n > 0) {
+    r = digits[n % base] + r;
+    n = Math.floor(n / base);
+  }
+  return r;
+}
+
+function decimalFracToBase(frac, base, maxDigits = 10) {
+  const digits = '0123456789ABCDEF';
+  let r = '';
+  let f = frac;
+  for (let i = 0; i < maxDigits; i++) {
+    if (f < 1e-12) break;
+    f *= base;
+    const d = Math.floor(f + 1e-12);
+    r += digits[d];
+    f -= d;
+    if (f < 0) f = 0;
+  }
+  return r;
+}
+
+function buildDivisionHTML(n, base) {
+  const digits = '0123456789ABCDEF';
+  if (n === 0) {
+    return `<div style="font-family: monospace; line-height: 1.9;">
+      <div>0 ÷ ${base} = 0 <span style="color: #fbbf24;">(остаток 0)</span></div>
+      <div style="margin-top: 6px; color: var(--muted); font-size: 13px;">Число равно 0 → результат: 0</div>
+    </div>`;
+  }
+  let cur = n;
+  const steps = [];
+  while (cur > 0) {
+    const q = Math.floor(cur / base);
+    const r = cur % base;
+    steps.push({ n: cur, q, r });
+    cur = q;
+  }
+  const resultDigits = steps.map(s => digits[s.r]).reverse().join('');
+  const maxN = Math.max(...steps.map(s => String(s.n).length));
+  const maxQ = Math.max(...steps.map(s => String(s.q).length));
+  let html = '<div style="font-family: monospace; line-height: 1.9;">';
+  steps.forEach((s, i) => {
+    const nPad = String(s.n).padStart(maxN, ' ');
+    const qPad = String(s.q).padStart(maxQ, ' ');
+    const last = i === steps.length - 1;
+    html += `<div>${nPad} ÷ ${base} = ${qPad} <span style="color: #fbbf24;">ост. ${s.r}</span>${last ? ' <span style="color: #a7f3d0;">← старшая</span>' : ''}${i === 0 && steps.length > 1 ? ' <span style="color: var(--muted);">← младшая</span>' : ''}</div>`;
+  });
+  html += `<div style="margin-top: 10px; color: var(--muted); font-size: 13px;">Читаем остатки снизу вверх:</div>`;
+  html += `<div style="font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #a7f3d0;">${resultDigits}</div>`;
+  html += '</div>';
+  return html;
+}
+
+function buildFractionalHTML(frac, base, maxSteps = 10) {
+  const digits = '0123456789ABCDEF';
+  let f = frac;
+  const steps = [];
+  let reachedZero = false;
+  for (let i = 0; i < maxSteps; i++) {
+    if (f < 1e-12) { reachedZero = true; break; }
+    const prod = f * base;
+    const d = Math.floor(prod + 1e-12);
+    const rem = prod - d;
+    steps.push({ f, prod, d, rem });
+    f = rem;
+    if (rem < 1e-12) reachedZero = true;
+  }
+  const resultDigits = steps.map(s => digits[s.d]).join('');
+  let html = '<div style="font-family: monospace; line-height: 1.9;">';
+  steps.forEach(s => {
+    const fStr = Number(s.f.toFixed(8)).toString();
+    const prodStr = Number(s.prod.toFixed(8)).toString();
+    html += `<div>${fStr} × ${base} = ${prodStr} → <span style="color: #fbbf24;">целая ${s.d}</span></div>`;
+  });
+  html += `<div style="margin-top: 10px; color: var(--muted); font-size: 13px;">Целые части сверху вниз:</div>`;
+  html += `<div style="font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #a7f3d0;">${resultDigits}</div>`;
+  if (!reachedZero) {
+    html += `<div style="margin-top: 6px; color: #fbbf24; font-size: 13px;">Дробь не переводится точно — показаны первые ${steps.length} цифр.</div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildExpandedHTML(intStr, fracStr, base) {
+  const digits = '0123456789ABCDEF';
+  let html = '<div style="font-family: monospace; line-height: 1.9;">';
+  const terms = [];
+  const intChars = intStr.split('');
+  const intLen = intChars.length;
+  intChars.forEach((ch, i) => {
+    terms.push({ val: digits.indexOf(ch), exp: intLen - 1 - i });
+  });
+  const fracChars = fracStr.split('');
+  fracChars.forEach((ch, i) => {
+    terms.push({ val: digits.indexOf(ch), exp: -(i + 1) });
+  });
+  const formulaParts = terms.map(t => `${t.val}·${base}<sup>${t.exp}</sup>`);
+  html += `<div style="color: #a7f3d0; font-size: 15px;">${formulaParts.join(' + ')}</div>`;
+  html += '<div style="margin-top: 8px; color: var(--muted); font-size: 13px;">Считаем каждое слагаемое:</div>';
+  terms.forEach(t => {
+    const power = Math.pow(base, t.exp);
+    const val = t.val * power;
+    if (t.val === 0) {
+      html += `<div style="color: var(--muted);">${t.val}·${base}<sup>${t.exp}</sup> = 0</div>`;
+    } else {
+      const pStr = Number(power.toFixed(8)).toString();
+      const vStr = Number(val.toFixed(8)).toString();
+      html += `<div>${t.val}·${pStr} = <span style="color: #fbbf24;">${vStr}</span></div>`;
+    }
+  });
+  const nonZero = terms.filter(t => t.val !== 0);
+  if (nonZero.length > 0) {
+    const vals = nonZero.map(t => Number((t.val * Math.pow(base, t.exp)).toFixed(8)));
+    const sum = vals.reduce((a, b) => a + b, 0);
+    const sumStr = Number(sum.toFixed(8)).toString();
+    html += `<div style="margin-top: 8px;">Сумма: ${vals.join(' + ')} = <b style="color: #a7f3d0;">${sumStr}</b></div>`;
+  } else {
+    html += `<div style="margin-top: 8px;">Сумма: 0</div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function runBasesConvertInto(resEl) {
+  const input = (document.getElementById('basesInput').value || '').trim();
+  const fromBase = parseInt(document.getElementById('basesFrom').value, 10);
+  const toBase = parseInt(document.getElementById('basesTo').value, 10);
+  const digits = '0123456789ABCDEF';
+
+  if (!input) {
+    resEl.className = 'calc-result show err';
+    resEl.textContent = 'Введи число';
+    return;
+  }
+
+  const normInput = input.toUpperCase().replace(',', '.');
+  const allowed = digits.slice(0, fromBase);
+
+  let dotCount = 0;
+  for (const ch of normInput) {
+    if (ch === '.') { dotCount++; continue; }
+    if (!allowed.includes(ch)) {
+      resEl.className = 'calc-result show err';
+      resEl.textContent = 'Цифра «' + ch + '» не подходит для системы ' + fromBase + '. Допустимые: ' + allowed.split('').join(', ');
+      return;
+    }
+  }
+  if (dotCount > 1) {
+    resEl.className = 'calc-result show err';
+    resEl.textContent = 'Слишком много разделителей дробной части';
+    return;
+  }
+  const parts = normInput.split('.');
+  const intStr = parts[0] || '0';
+  const fracStr = parts[1] || '';
+  if (intStr.length > 12 || fracStr.length > 12) {
+    resEl.className = 'calc-result show err';
+    resEl.textContent = 'Слишком длинное число (максимум 12 цифр в каждой части)';
+    return;
+  }
+
+  if (fromBase === toBase) {
+    resEl.className = 'calc-result show ok';
+    resEl.innerHTML = `<div style="font-size: 16px;">Системы одинаковые (${fromBase}), число не меняется:</div>
+      <div style="font-size: 24px; font-weight: 800; margin-top: 8px; color: #a7f3d0;">${normInput}</div>`;
+    return;
+  }
+
+  let html = `<div style="margin-bottom: 14px;">
+    <div style="font-size: 13px; color: var(--muted);">Перевод числа</div>
+    <div style="font-size: 22px; font-weight: 800;">${normInput}<sub>${fromBase}</sub> → ?<sub>${toBase}</sub></div>
+  </div>`;
+
+  if (fromBase === 10) {
+    const intNum = parseInt(intStr, 10);
+    const fracNum = fracStr ? parseFloat('0.' + fracStr) : 0;
+    html += `<div style="margin-top: 12px; padding: 14px; background: rgba(0,0,0,0.25); border-radius: 12px; border-left: 3px solid var(--accent);">
+      <div style="font-weight: 700; margin-bottom: 8px; color: #fff;">Целая часть: ${intStr}₁₀ → ?<sub>${toBase}</sub></div>
+      ${buildDivisionHTML(intNum, toBase)}
+    </div>`;
+    const intResult = decimalIntToBase(intNum, toBase);
+    if (fracNum > 0) {
+      html += `<div style="margin-top: 12px; padding: 14px; background: rgba(0,0,0,0.25); border-radius: 12px; border-left: 3px solid var(--accent2);">
+        <div style="font-weight: 700; margin-bottom: 8px; color: #fff;">Дробная часть: 0.${fracStr}₁₀ → ?<sub>${toBase}</sub></div>
+        ${buildFractionalHTML(fracNum, toBase)}
+      </div>`;
+      const fracResult = decimalFracToBase(fracNum, toBase);
+      html += `<div style="margin-top: 14px; padding: 14px; background: rgba(74,222,128,0.15); border-radius: 12px; border: 1px solid rgba(74,222,128,0.4);">
+        <div style="font-size: 13px; color: var(--muted);">Итог:</div>
+        <div style="font-size: 24px; font-weight: 800; color: #a7f3d0;">${intResult}.${fracResult}<sub style="font-size: 12px;">${toBase}</sub></div>
+      </div>`;
+    } else {
+      html += `<div style="margin-top: 14px; padding: 14px; background: rgba(74,222,128,0.15); border-radius: 12px; border: 1px solid rgba(74,222,128,0.4);">
+        <div style="font-size: 13px; color: var(--muted);">Итог:</div>
+        <div style="font-size: 24px; font-weight: 800; color: #a7f3d0;">${intResult}<sub style="font-size: 12px;">${toBase}</sub></div>
+      </div>`;
+    }
+  } else if (toBase === 10) {
+    const intDecimal = parseBaseInt(intStr, fromBase);
+    const fracDecimal = fracStr ? baseFracToDecimal(fracStr, fromBase) : 0;
+    html += `<div style="margin-top: 12px; padding: 14px; background: rgba(0,0,0,0.25); border-radius: 12px; border-left: 3px solid var(--accent);">
+      <div style="font-weight: 700; margin-bottom: 8px; color: #fff;">Развёрнутая запись:</div>
+      ${buildExpandedHTML(intStr, fracStr, fromBase)}
+    </div>`;
+    const total = intDecimal + fracDecimal;
+    let totalStr;
+    if (Math.abs(total - Math.round(total)) < 1e-9) {
+      totalStr = String(Math.round(total));
+    } else {
+      totalStr = Number(total.toFixed(8)).toString();
+    }
+    html += `<div style="margin-top: 14px; padding: 14px; background: rgba(74,222,128,0.15); border-radius: 12px; border: 1px solid rgba(74,222,128,0.4);">
+      <div style="font-size: 13px; color: var(--muted);">Итог:</div>
+      <div style="font-size: 24px; font-weight: 800; color: #a7f3d0;">${totalStr}<sub style="font-size: 12px;">10</sub></div>
+    </div>`;
+  } else {
+    const intDecimal = parseBaseInt(intStr, fromBase);
+    const fracDecimal = fracStr ? baseFracToDecimal(fracStr, fromBase) : 0;
+    const totalDecimal = intDecimal + fracDecimal;
+    html += `<div style="margin-top: 12px; padding: 14px; background: rgba(0,0,0,0.25); border-radius: 12px; border-left: 3px solid var(--accent);">
+      <div style="font-weight: 700; margin-bottom: 8px; color: #fff;">Шаг 1: ${normInput}<sub>${fromBase}</sub> → ?<sub>10</sub></div>
+      ${buildExpandedHTML(intStr, fracStr, fromBase)}
+    </div>`;
+    let totalStr;
+    if (Math.abs(totalDecimal - Math.round(totalDecimal)) < 1e-9) {
+      totalStr = String(Math.round(totalDecimal));
+    } else {
+      totalStr = Number(totalDecimal.toFixed(8)).toString();
+    }
+    html += `<div style="margin-top: 12px; padding: 14px; background: rgba(0,0,0,0.25); border-radius: 12px; border-left: 3px solid var(--accent2);">
+      <div style="font-weight: 700; margin-bottom: 8px; color: #fff;">Шаг 2: ${totalStr}₁₀ → ?<sub>${toBase}</sub></div>
+      ${buildDivisionHTML(intDecimal, toBase)}
+    </div>`;
+    const intResult = decimalIntToBase(intDecimal, toBase);
+    let fracResult = '';
+    if (fracDecimal > 1e-12) {
+      html += `<div style="margin-top: 12px; padding: 14px; background: rgba(0,0,0,0.25); border-radius: 12px; border-left: 3px solid var(--accent);">
+        <div style="font-weight: 700; margin-bottom: 8px; color: #fff;">Шаг 3: дробная часть → ?<sub>${toBase}</sub></div>
+        ${buildFractionalHTML(fracDecimal, toBase)}
+      </div>`;
+      fracResult = decimalFracToBase(fracDecimal, toBase);
+    }
+    html += `<div style="margin-top: 14px; padding: 14px; background: rgba(74,222,128,0.15); border-radius: 12px; border: 1px solid rgba(74,222,128,0.4);">
+      <div style="font-size: 13px; color: var(--muted);">Итог:</div>
+      <div style="font-size: 24px; font-weight: 800; color: #a7f3d0;">${intResult}${fracResult ? '.' + fracResult : ''}<sub style="font-size: 12px;">${toBase}</sub></div>
+    </div>`;
+  }
+
+  resEl.className = 'calc-result show ok';
+  resEl.innerHTML = html;
+  resEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 function runCalc() {
   const resEl = document.getElementById('calcResult');
   const v1 = (document.getElementById('calcInput') || {}).value || '';
@@ -1281,6 +1611,10 @@ function runCalc() {
   function showOkHtml(html) { resEl.className = 'calc-result show ok'; resEl.innerHTML = html; }
 
   try {
+    if (currentCalcMode === 'bases') {
+      return runBasesConvertInto(resEl);
+    }
+
     if (currentCalcMode === 'mean') {
       const nums = v1.replace(/,/g, ' ').split(/\s+/).filter(Boolean).map(Number);
       if (!nums.length || nums.some(isNaN)) return showErr('Введи числа корректно');
