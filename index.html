@@ -643,6 +643,92 @@
     font-size: 13px;
     background: rgba(10,10,25,0.5);
   }
+/* ---------- КНОПКА ОБНОВЛЕНИЙ ---------- */
+.updates-btn {
+  margin-top: 26px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Unbounded', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.25s;
+  backdrop-filter: blur(10px);
+}
+.updates-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.updates-btn:active { transform: scale(0.96); }
+
+/* ---------- СПИСОК ОБНОВЛЕНИЙ ---------- */
+.updates-list {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.update-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  animation: pageIn 0.35s ease both;
+  transition: 0.2s;
+}
+.update-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.update-version {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--accent);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(168,85,247,0.12);
+  border: 1px solid rgba(168,85,247,0.3);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.update-content { flex: 1; min-width: 0; }
+.update-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #fff;
+}
+.update-date {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.update-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d0d0e8;
+}
+
+@media (max-width: 600px) {
+  .update-card { flex-direction: column; gap: 10px; }
+  .updates-btn { font-size: 11px; padding: 9px 16px; }
+}
 </style>
 </head>
 <body>
@@ -691,8 +777,13 @@
         <h3>Умный помощник</h3>
         <p>Формулы и правила по 5 школьным предметам</p>
       </div>
-    </div>
-  </section>
+  </div>
+
+  <button class="updates-btn" onclick="openUpdates()" type="button">
+    <span>🆕</span>
+    <span>Что нового?</span>
+  </button>
+</section>
 
   <!-- КАЛЬКУЛЯТОР: МЕНЮ -->
   <section class="page" id="page-calc-menu">
@@ -834,6 +925,14 @@
     <div id="helperSubjectResult"></div>
   </section>
 </main>
+<!-- ОБНОВЛЕНИЯ САЙТА -->
+<section class="page" id="page-updates">
+  <div class="section-head">
+    <button class="back-btn" onclick="goHome()">← Назад</button>
+    <div class="head-title">🆕 Обновления сайта</div>
+  </div>
+  <div class="updates-list" id="updatesList"></div>
+</section>
 
 <footer>Сделал Вадим 8В, команда ALT + F4 team</footer>
 
@@ -3165,6 +3264,38 @@ function initExamples() {
     };
     wrap.appendChild(b);
   });
+}
+/* ==================== ОБНОВЛЕНИЯ САЙТА ==================== */
+const SITE_UPDATES = [
+  { version: 'v1.8', date: 'сегодня', title: 'Кнопка «Что нового?»', desc: 'Добавлена страница обновлений — теперь видно, что и когда появилось на сайте.' },
+  { version: 'v1.7', date: 'сегодня', title: 'Фикс дискриминанта', desc: 'Исправлен вывод при отрицательном c: теперь «25 - (-24) = 25 + 24 = 49» вместо путаницы.' },
+  { version: 'v1.6', date: 'сегодня', title: 'Темы 8 класса', desc: 'Добавлено 35 новых тем по алгебре, геометрии, физике, химии и русскому языку в «Умный помощник».' },
+  { version: 'v1.5', date: 'вчера', title: '19 цветовых тем', desc: 'Добавлены изумруд, багровый, полночь, розовый закат, мята, кофе, лаванда, золото, лёд, неон. Меню переделано в сетку.' },
+  { version: 'v1.4', date: 'вчера', title: 'Системы счисления', desc: 'Перевод между 2–16 системами с пошаговым решением: деление столбиком, развёрнутая запись, дробная часть.' },
+  { version: 'v1.3', date: 'недавно', title: 'Химия в калькуляторе', desc: 'Составление формул по валентности, определение типа реакции, расстановка коэффициентов.' },
+  { version: 'v1.2', date: 'недавно', title: 'Умный школьный помощник', desc: 'Поиск формул и правил по 5 предметам с поддержкой опечаток и подсказками.' },
+  { version: 'v1.1', date: 'давно', title: 'Калькулятор расширен', desc: 'Дискриминант, теорема Пифагора, перевод в СИ, среднее, корень, степень, размах.' },
+  { version: 'v1.0', date: 'давно', title: 'Первый запуск', desc: 'Главное меню, цветовые темы, Flappy Bird и прикольная рамка.' }
+];
+
+function openUpdates() {
+  const list = document.getElementById('updatesList');
+  if (!list) return;
+  list.innerHTML = '';
+  SITE_UPDATES.forEach(u => {
+    const card = document.createElement('div');
+    card.className = 'update-card';
+    card.innerHTML = `
+      <div class="update-version">${u.version}</div>
+      <div class="update-content">
+        <div class="update-title">${u.title}</div>
+        <div class="update-date">${u.date}</div>
+        <div class="update-desc">${u.desc}</div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+  showPage('page-updates');
 }
 
 initExamples();
