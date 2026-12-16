@@ -86,41 +86,60 @@
   .brush-btn:hover { border-color: var(--accent); transform: rotate(15deg) scale(1.05); }
 
   .theme-menu {
-    position: absolute;
-    right: 0; top: 52px;
-    width: 260px;
-    background: #14142a;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 12px;
-    display: none;
-    flex-direction: column;
-    gap: 6px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-    z-index: 100;
-  }
-  .theme-menu.open { display: flex; }
-  .theme-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    padding: 4px 6px;
-  }
-  .theme-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 13px;
-    text-align: left;
-  }
-  .theme-item:hover { background: rgba(255,255,255,0.08); }
-  .swatch { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+  position: absolute;
+  right: 0; top: 52px;
+  width: min(92vw, 720px);
+  max-height: 70vh;
+  overflow-y: auto;
+  background: #14142a;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  display: none;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  z-index: 100;
+}
+.theme-menu.open { display: grid; }
+.theme-menu::-webkit-scrollbar { width: 6px; }
+.theme-menu::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+.theme-title {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  padding: 4px 6px;
+}
+.theme-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.theme-item:hover { background: rgba(255,255,255,0.08); }
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 0 6px rgba(0,0,0,0.4);
+}
 
   main {
     flex: 1;
@@ -830,7 +849,17 @@ const themes = {
   orange:   { bg1: '#431407', bg2: '#7c2d12', bg3: '#1c0a03', accent: '#f97316', accent2: '#fbbf24', label: 'Оранжевый' },
   fire:     { bg1: '#450a0a', bg2: '#7f1d1d', bg3: '#1a0505', accent: '#ef4444', accent2: '#f97316', label: 'Огонь (градиент)' },
   ocean:    { bg1: '#082f49', bg2: '#0c4a6e', bg3: '#041f30', accent: '#3b82f6', accent2: '#06b6d4', label: 'Океан (градиент)' },
-  cosmic:   { bg1: '#1e1b4b', bg2: '#4c1d95', bg3: '#0f0c29', accent: '#a855f7', accent2: '#ec4899', label: 'Космос (градиент)' }
+  cosmic:   { bg1: '#1e1b4b', bg2: '#4c1d95', bg3: '#0f0c29', accent: '#a855f7', accent2: '#ec4899', label: 'Космос (градиент)' },
+  emerald:  { bg1: '#022c22', bg2: '#064e3b', bg3: '#011712', accent: '#10b981', accent2: '#34d399', label: 'Изумруд' },
+  crimson:  { bg1: '#2a0a12', bg2: '#5c1226', bg3: '#14050a', accent: '#dc2626', accent2: '#fb7185', label: 'Багровый' },
+  midnight: { bg1: '#020617', bg2: '#0f172a', bg3: '#01030a', accent: '#6366f1', accent2: '#818cf8', label: 'Полночь' },
+  sunset2:  { bg1: '#3b0a2a', bg2: '#7c1d4c', bg3: '#1a0512', accent: '#f472b6', accent2: '#fb923c', label: 'Розовый закат (градиент)' },
+  mint:     { bg1: '#042f2e', bg2: '#134e4a', bg3: '#021716', accent: '#2dd4bf', accent2: '#5eead4', label: 'Мята' },
+  coffee:   { bg1: '#1c1917', bg2: '#44403c', bg3: '#0c0a09', accent: '#d97706', accent2: '#f59e0b', label: 'Кофе' },
+  lavender: { bg1: '#2e1065', bg2: '#5b21b6', bg3: '#170a33', accent: '#c4b5fd', accent2: '#e879f9', label: 'Лаванда' },
+  gold:     { bg1: '#2a1a05', bg2: '#5c3a0a', bg3: '#1a0f02', accent: '#fbbf24', accent2: '#f97316', label: 'Золотой' },
+  ice:      { bg1: '#0c1e2e', bg2: '#164e63', bg3: '#05121a', accent: '#67e8f9', accent2: '#bae6fd', label: 'Лёд' },
+  neon:     { bg1: '#0a0a0a', bg2: '#1a1a2e', bg3: '#000000', accent: '#00ff88', accent2: '#ff0080', label: 'Неон' }
 };
 
 function applyTheme(key) {
