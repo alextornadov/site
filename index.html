@@ -635,6 +635,42 @@
   }
   .example-pill:hover { border-color: var(--accent2); background: rgba(236,72,153,0.16); transform: translateY(-2px); }
 
+/* ==================== НОВОГОДНЯЯ ТЕМА ==================== */
+body.theme-newyear {
+  background: linear-gradient(180deg, #06121f 0%, #0a1f2e 40%, #051018 100%);
+  background-attachment: fixed;
+}
+
+/* снег */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  display: none;
+  overflow: hidden;
+}
+body.theme-newyear .snow-layer { display: block; }
+
+.snowflake {
+  position: absolute;
+  top: -40px;
+  color: #ffffff;
+  opacity: 0.85;
+  animation: snow-fall linear infinite;
+  text-shadow: 0 0 6px rgba(255,255,255,0.7);
+  will-change: transform;
+}
+
+@keyframes snow-fall {
+  0%   { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(110vh) rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .snowflake { font-size: 12px !important; }
+}
+
   footer {
     text-align: center;
     padding: 18px 20px;
@@ -732,6 +768,8 @@
 </style>
 </head>
 <body>
+<div id="snowLayer" class="snow-layer"
+aria-hidden="true"></div>
 
 <header class="topbar">
   <div class="top-left">
@@ -958,9 +996,30 @@ const themes = {
   lavender: { bg1: '#2e1065', bg2: '#5b21b6', bg3: '#170a33', accent: '#c4b5fd', accent2: '#e879f9', label: 'Лаванда' },
   gold:     { bg1: '#2a1a05', bg2: '#5c3a0a', bg3: '#1a0f02', accent: '#fbbf24', accent2: '#f97316', label: 'Золотой' },
   ice:      { bg1: '#0c1e2e', bg2: '#164e63', bg3: '#05121a', accent: '#67e8f9', accent2: '#bae6fd', label: 'Лёд' },
-  neon:     { bg1: '#0a0a0a', bg2: '#1a1a2e', bg3: '#000000', accent: '#00ff88', accent2: '#ff0080', label: 'Неон' }
+  neon:     { bg1: '#0a0a0a', bg2: '#1a1a2e', bg3: '#000000', accent: '#00ff88', accent2: '#ff0080', label: 'Неон' },
+  newyear:  { bg1: '#06121f', bg2: '#0a1f2e', bg3: '#051018', accent: '#e63946', accent2: '#f4d35e', label: '🎄 Новогодняя' }
 };
-
+let snowInitialized = false;
+function initSnow() {
+  if (snowInitialized) return;
+  snowInitialized = true;
+  const layer = document.getElementById('snowLayer');
+  if (!layer) return;
+  const count = 45;
+  const symbols = ['❄', '❅', '❆', '✦', '✧', '•'];
+  for (let i = 0; i < count; i++) {
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    flake.style.left = (Math.random() * 100) + 'vw';
+    flake.style.fontSize = (10 + Math.random() * 18) + 'px';
+    flake.style.opacity = (0.4 + Math.random() * 0.55).toFixed(2);
+    const dur = 6 + Math.random() * 9;
+    flake.style.animationDuration = dur.toFixed(2) + 's';
+    flake.style.animationDelay = (-Math.random() * dur).toFixed(2) + 's';
+    layer.appendChild(flake);
+  }
+}
 function applyTheme(key) {
   const t = themes[key];
   if (!t) return;
@@ -970,6 +1029,8 @@ function applyTheme(key) {
   root.setProperty('--bg3', t.bg3);
   root.setProperty('--accent', t.accent);
   root.setProperty('--accent2', t.accent2);
+  document.body.classList.toggle('theme-newyear', key === 'newyear');
+  if (key === 'newyear') initSnow();
   document.getElementById('themeMenu').classList.remove('open');
   try { localStorage.setItem('altf4_theme', key); } catch(e) {}
 }
@@ -3275,6 +3336,7 @@ function initExamples() {
 }
 /* ==================== ОБНОВЛЕНИЯ САЙТА ==================== */
 const SITE_UPDATES = [
+  { version: 'v2.0', date: 'сегодня', title: '🎄 Новогодняя тема', desc: 'Добавлена праздничная тема: тёмно-синий ночной фон и падающие снежинки по всему экрану.' },
   { version: 'v1.9', date: 'сегодня', title: 'Новое правило по русскому', desc: 'В «Умный помощник» добавлено правило «Дополнение» — второстепенный член предложения. Разбирается: прямое и косвенное дополнение, чем выражается, вопросы косвенных падежей.' },
   { version: 'v1.8', date: 'сегодня', title: 'Кнопка «Что нового?»', desc: 'Добавлена страница обновлений — теперь видно, что и когда появилось на сайте.' },
   { version: 'v1.7', date: 'сегодня', title: 'Фикс дискриминанта', desc: 'Исправлен вывод при отрицательном c: теперь «25 - (-24) = 25 + 24 = 49» вместо путаницы.' },
